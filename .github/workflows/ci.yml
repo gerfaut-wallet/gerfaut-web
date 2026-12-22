@@ -48,11 +48,5 @@ jobs:
       # Every `uses:` has to name a commit. A tag can be moved by whoever
       # owns the action, and the job would then run code nobody reviewed.
       - name: actions are pinned to a commit
-        run: |
-          loose=$(grep -rhoE 'uses: [^@ ]+@[^ ]+' .github/workflows/ | grep -vE '@[0-9a-f]{40}$' || true)
-          if [ -n "$loose" ]; then
-            echo "these are not pinned to a commit:" >&2
-            echo "$loose" >&2
-            exit 1
-          fi
-          echo "every action is pinned to a commit"
+        run: .github/pinned-actions.sh
+      - run: .github/pinned-actions.test.sh
