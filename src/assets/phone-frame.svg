@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1206 2510" fill="none">
+  <!-- An Android phone seen from the front, drawn for this site. One unit is
+       one pixel of its 1080 by 2400 screen, which is left open. -->
+  <defs>
+    <linearGradient id="light" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="1198" y2="2510">
+      <stop offset="0" stop-color="#fff" stop-opacity=".42"/>
+      <stop offset=".1" stop-color="#fff" stop-opacity=".1"/>
+      <stop offset=".34" stop-color="#05070a" stop-opacity=".22"/>
+      <stop offset=".56" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset=".8" stop-color="#05070a" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="key" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2a3037"/>
+      <stop offset=".45" stop-color="#99a3ad"/>
+      <stop offset="1" stop-color="#3a424a"/>
+    </linearGradient>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="2510">
+      <stop offset="0" stop-color="#8d98a3"/>
+      <stop offset=".3" stop-color="#39424b"/>
+      <stop offset=".75" stop-color="#4b555f"/>
+      <stop offset="1" stop-color="#20262c"/>
+    </linearGradient>
+    <radialGradient id="lens" cx=".42" cy=".36" r=".62">
+      <stop offset="0" stop-color="#3b5a78"/>
+      <stop offset=".35" stop-color="#182a3d"/>
+      <stop offset="1" stop-color="#05080c"/>
+    </radialGradient>
+  </defs>
+  <!-- The keys on the right: volume, then power. -->
+  <rect x="1195" y="560" width="11" height="330" rx="4" fill="url(#key)"/><rect x="1195" y="560" width="11" height="7" rx="3.5" fill="#dfe5ea" opacity=".35"/><rect x="1195" y="883" width="11" height="7" rx="3.5" fill="#05070a" opacity=".7"/><rect x="1194" y="555" width="4" height="340" fill="#05070a" opacity=".55"/>
+  <rect x="1195" y="980" width="11" height="170" rx="4" fill="url(#key)"/><rect x="1195" y="980" width="11" height="7" rx="3.5" fill="#dfe5ea" opacity=".35"/><rect x="1195" y="1143" width="11" height="7" rx="3.5" fill="#05070a" opacity=".7"/><rect x="1194" y="975" width="4" height="180" fill="#05070a" opacity=".55"/>
+  <!-- The metal rim, ring after ring from the outside in, and the light on it. -->
+  <g stroke-width="2.6">
+    <rect x="9" y="1" width="1188" height="2508" rx="166" stroke="#2b3138"/>
+    <rect x="11" y="3" width="1184" height="2504" rx="164" stroke="#4a525b"/>
+    <rect x="13" y="5" width="1180" height="2500" rx="162" stroke="#757e88"/>
+    <rect x="15" y="7" width="1176" height="2496" rx="160" stroke="#98a2ab"/>
+    <rect x="17" y="9" width="1172" height="2492" rx="158" stroke="#b4bdc6"/>
+    <rect x="19" y="11" width="1168" height="2488" rx="156" stroke="#a6b0ba"/>
+    <rect x="21" y="13" width="1164" height="2484" rx="154" stroke="#8d97a1"/>
+    <rect x="23" y="15" width="1160" height="2480" rx="152" stroke="#717a84"/>
+    <rect x="25" y="17" width="1156" height="2476" rx="150" stroke="#586069"/>
+    <rect x="27" y="19" width="1152" height="2472" rx="148" stroke="#3e454d"/>
+    <rect x="29" y="21" width="1148" height="2468" rx="146" stroke="#23282e"/>
+  </g>
+  <g fill="#23292f" fill-opacity=".85"><rect x="8" y="330" width="22" height="12"/><rect x="1176" y="330" width="22" height="12"/><rect x="8" y="2168" width="22" height="12"/><rect x="1176" y="2168" width="22" height="12"/><rect x="826" y="0" width="12" height="22"/><rect x="368" y="2488" width="12" height="22"/></g>
+  <path fill="url(#light)" fill-rule="evenodd" d="M175 0H1031A167 167 0 0 1 1198 167V2343A167 167 0 0 1 1031 2510H175A167 167 0 0 1 8 2343V167A167 167 0 0 1 175 0ZM175 22H1031A145 145 0 0 1 1176 167V2343A145 145 0 0 1 1031 2488H175A145 145 0 0 1 30 2343V167A145 145 0 0 1 175 22Z"/>
+  <!-- The seam, then the black glass around the screen, lit on its edge. -->
+  <path fill="#020304" fill-rule="evenodd" d="M175 22H1031A145 145 0 0 1 1176 167V2343A145 145 0 0 1 1031 2488H175A145 145 0 0 1 30 2343V167A145 145 0 0 1 175 22ZM175 55H1031A112 112 0 0 1 1143 167V2343A112 112 0 0 1 1031 2455H175A112 112 0 0 1 63 2343V167A112 112 0 0 1 175 55Z"/>
+  <path fill="#050608" fill-rule="evenodd" d="M175 25H1031A142 142 0 0 1 1173 167V2343A142 142 0 0 1 1031 2485H175A142 142 0 0 1 33 2343V167A142 142 0 0 1 175 25ZM175 55H1031A112 112 0 0 1 1143 167V2343A112 112 0 0 1 1031 2455H175A112 112 0 0 1 63 2343V167A112 112 0 0 1 175 55Z"/>
+  <rect x="34" y="26" width="1138" height="2458" rx="141" stroke="url(#edge)" stroke-width="2"/>
+  <!-- The earpiece, in the seam. -->
+  <rect x="519" y="23" width="168" height="7" rx="3.5" fill="#000"/>
+  <rect x="523" y="28" width="160" height="1.5" fill="#6b7681" opacity=".7"/>
+  <!-- The camera. -->
+  <circle cx="603" cy="121" r="30" fill="#000"/>
+  <circle cx="603" cy="121" r="21" fill="#0a0e13" stroke="#1d252d" stroke-width="2"/>
+  <circle cx="603" cy="121" r="13" fill="url(#lens)"/>
+  <circle cx="598" cy="115" r="3" fill="#cfe3f2" opacity=".75"/>
+</svg>

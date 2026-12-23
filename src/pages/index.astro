@@ -1,11 +1,15 @@
 ---
-import { Image } from "astro:assets";
+import { readFileSync } from "node:fs";
+import { Image, getImage } from "astro:assets";
 import Feature from "../components/Feature.astro";
 import Icon from "../components/Icon.astro";
+import Phone from "../components/Phone.astro";
+import Shot from "../components/Shot.astro";
+import Viewer from "../components/Viewer.astro";
 import Base from "../layouts/Base.astro";
 import Button from "../components/ui/Button.astro";
-import { codeWords } from "../lib/words";
 import { ownerUrl } from "../lib/github";
+import { phoneWidths } from "../lib/phone";
 import androidWallet from "../assets/android-wallet.webp";
 import androidWallets from "../assets/android-wallets.webp";
 import backup from "../assets/backup.webp";
@@ -17,54 +21,91 @@ import policy from "../assets/policy.webp";
 import security from "../assets/security.webp";
 import transaction from "../assets/transaction.webp";
 
+// The specimen is what the format looks like, a few characters of it: the
+// address and the zpub are test vectors of BIP-173 and BIP-84.
 const inputs = [
-  { icon: "braces", name: "Descriptor", note: "Output descriptors, BIP‑380" },
-  { icon: "key-round", name: "xpub", note: "xpub, ypub, zpub and their testnet twins" },
-  { icon: "hash", name: "Address", note: "One address, watched on its own" },
-  { icon: "users", name: "Multisig", note: "Any m‑of‑n, sorted or not" },
-  { icon: "route", name: "Miniscript", note: "Timelocks and recovery paths" },
-  { icon: "file-text", name: "BSMS", note: "Coordinator exports, BIP‑129" },
+  { name: "Descriptor", note: "Output descriptors, BIP‑380", specimen: "wpkh(xpub…/0/*)" },
+  { name: "xpub", note: "xpub, ypub, zpub and their testnet twins", specimen: "zpub6rFR…GutZYs" },
+  { name: "Address", note: "One address, watched on its own", specimen: "bc1qw5…v8f3t4" },
+  { name: "Multisig", note: "Any m‑of‑n, sorted or not", specimen: "multi(2,A,B,C)" },
+  { name: "Miniscript", note: "Timelocks and recovery paths", specimen: "older(52560)" },
+  { name: "BSMS", note: "Coordinator exports, BIP‑129", specimen: "BSMS 1.0" },
 ] as const;
 
+// The wallets of the Android picture, as the app lists them.
+const wallets = [
+  { icon: "snowflake", name: "Cold storage", amount: "0.67596886" },
+  { icon: "shield", name: "Family vault", amount: "0.23699752" },
+  { icon: "piggy-bank", name: "Savings", amount: "0.16446807" },
+  { icon: "landmark", name: "Inheritance", amount: "0.13765419" },
+] as const;
+
+// Three more facts in the same frame. Their specimens: how an address
+// starts on each network, the icons of those wallets, and the name a
+// Coldcard gives its file.
 const inputFacts = [
-  "Mainnet, signet, testnet4 and regtest",
-  "Several wallets, each with its name and icon, in your order",
-  "Sparrow and Coldcard exports read as they are",
-] as const;
+  {
+    name: "Four networks",
+    note: "Mainnet, signet, testnet4 and regtest",
+    specimen: "bc1q… tb1q… bcrt1q…",
+  },
+  {
+    name: "Several wallets",
+    note: "Each with its name and icon, in your order",
+    icons: wallets.map((wallet) => wallet.icon),
+  },
+  {
+    name: "Sparrow and Coldcard",
+    note: "Their exports read as they are",
+    specimen: "coldcard-export.json",
+  },
+];
 
-// Every desktop picture is the whole window, 1150 logical pixels wide
-// at 2x: the hero is shown at that width, the feature shots at 640px
-// from 1280px up, each on the page where the feature lives.
-const desktopSizes =
-  "(min-width: 1280px) 640px, (min-width: 1024px) 55vw, calc(100vw - 32px)";
-const desktopWidths = [640, 960, 1280, 1600, 2300];
-const phoneWidths = [300, 400, 600, 800];
-const phoneSizes = "(min-width: 1024px) 300px, 45vw";
+const phoneSizes = "(min-width: 640px) 252px, 40vw";
 
 const sourceFacts = [
   "Open source under AGPL-3.0",
   "Every release built by GitHub Actions from its tag",
   "Every release ships a SHA256SUMS file signed with minisign",
 ] as const;
+
+// The window of the hero in full, for the screens that show it smaller.
+const heroFull = await getImage({ src: hero, width: hero.width, quality: 90 });
+
+// On a small screen the phone of the hero is the first picture of the
+// page: fetched at once there, and only there.
+const heroPhoneSizes = "(min-width: 768px) 208px, 244px";
+const heroPhone = await getImage({ src: androidWallet, widths: phoneWidths, sizes: heroPhoneSizes });
+
+// The terminal shows the latest desktop release, the one the apps read.
+const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json", "utf8")) as {
+  tag_name: string;
+};
 ---
 
 <Base
   title="Gerfaut · The ultimate Bitcoin watch-only wallet"
   description="Gerfaut is a Bitcoin watch-only wallet for Android, Linux, macOS and Windows. It follows every wallet you own from its descriptor or public key, with no private keys."
 >
-  <section class="pt-16 pb-12 md:pt-24 md:pb-16">
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    media="(max-width: 767px)"
+    imagesrcset={heroPhone.srcSet.attribute}
+    imagesizes={heroPhoneSizes}
+  />
+  <section class="dark-island pt-10 pb-12 md:pt-16 md:pb-20">
     <div class="site-container">
-      <div class="mx-auto max-w-3xl text-center">
-        <h1
-          class="rise font-display text-[2.375rem] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-[3rem] lg:text-hero"
-        >
-          The ultimate Bitcoin watch-only wallet.
+      <div class="text-center">
+        <h1 class="rise hero-title">
+          The ultimate Bitcoin <span class="whitespace-nowrap">watch-only</span> wallet.
         </h1>
-        <p class="rise rise-2 mx-auto mt-6 max-w-xl text-lg text-muted">
+        <p class="rise rise-2 mx-auto mt-5 max-w-xl text-lg text-balance text-muted">
           Follow every wallet you own from its descriptor or public key, on
           your desktop and in your pocket.
         </p>
-        <div class="rise rise-3 mt-8 flex flex-col items-center gap-3">
+        <div class="rise rise-3 mt-7 flex flex-col items-center justify-center gap-x-6 gap-y-2 sm:flex-row">
           <Button href="/download" size="wide" icon="download" data-os-download>
             Download Gerfaut
           </Button>
@@ -74,274 +115,283 @@ const sourceFacts = [
         </div>
         {/* Two facts: side by side with a dot between them, or one
             under the other on a phone, never cut inside the list. */}
-        <p class="rise rise-4 mt-4 text-sm text-muted">
+        <p class="rise rise-4 mt-3 text-sm text-muted">
           <span class="block sm:inline">Free and open source</span>
           <span class="sep hidden sm:inline" aria-hidden="true">&middot;</span>
           <span class="block sm:inline">Android, Linux, macOS and Windows</span>
         </p>
       </div>
-      <figure class="rise rise-5 shot mt-12 md:mt-16">
-        <Image
-          src={hero}
-          alt="The Gerfaut desktop app on a wallet named Cold storage: a total balance of 0.676 BTC, a balance history chart, the watch status and the latest received transactions"
-          widths={[800, 1150, 1600, 2300]}
-          sizes="(min-width: 1248px) 1150px, calc(100vw - 34px)"
-          quality={90}
-          loading="eager"
-          fetchpriority="high"
-        />
-      </figure>
-    </div>
-  </section>
-
-  <section class="section border-t border-border" aria-labelledby="inputs-heading">
-    <div class="site-container">
-      <div class="mx-auto max-w-2xl text-center">
-        <h2 id="inputs-heading" class="section-title">
-          Watch any wallet you already have.
-        </h2>
-        <p class="mt-4 text-lg text-muted">
-          Paste it, open a file or scan a QR code, static or animated.
-        </p>
+      <div class="stage mt-10 md:mt-12">
+        <div class="stage-window rise rise-5">
+          <figure class="shot">
+            <Image
+              src={hero}
+              alt="The Gerfaut desktop app on a wallet named Cold storage: a total balance of 0.676 BTC, a balance history chart, the watch status and the latest received transactions"
+              widths={[800, 966, 1280, 1932, 2300]}
+              sizes="(min-width: 1248px) 966px, (min-width: 768px) 81vw, calc(100vw - 34px)"
+              quality={90}
+              loading="eager"
+              fetchpriority="high"
+            />
+          </figure>
+          <a href={heroFull.src} class="stage-open shot-open" data-shot="0.21">
+            <span class="sr-only">Enlarge the picture of the desktop app</span>
+          </a>
+          <span class="stage-zoom shot-zoom"><Icon name="maximize-2" size={16} /></span>
+        </div>
+        <div class="stage-phone rise rise-6">
+          <Phone
+            src={androidWallet}
+            alt="The same wallet in the mobile app, in the dark theme: the balance, then the list of transactions"
+            sizes={heroPhoneSizes}
+          />
+        </div>
       </div>
-      <ul class="tile-row mt-10">
-        {
-          inputs.map((input) => (
-            <li>
-              <span class="text-primary">
-                <Icon name={input.icon} size={20} />
-              </span>
-              <span>
-                <span class="tile-name block">{input.name}</span>
-                <span class="tile-note mt-1 block">{input.note}</span>
-              </span>
-            </li>
-          ))
-        }
-      </ul>
-      <ul class="check-line mt-8">
-        {
-          inputFacts.map((fact) => (
-            <li>
-              <Icon name="check" size={16} />
-              <span>{fact}</span>
-            </li>
-          ))
-        }
-      </ul>
     </div>
   </section>
 
-  <Feature
-    id="feature-android"
-    title="Also in your pocket."
-    lead="The same wallets on your phone. Scan an animated QR code on the desktop to bring them over."
-    facts={[
-      "Every wallet on one screen, with its icon and its balance",
-      "Home screen widgets, amounts hidden until you ask for them",
-      "Live notifications in the background, even after a reboot",
-      "Light and dark mode",
-    ]}
-  >
-    <div class="mx-auto flex max-w-md items-start justify-center gap-4 sm:gap-6 md:max-w-[664px] lg:max-w-none">
-      <Image
-        src={androidWallets}
-        alt="The home screen of the Gerfaut mobile app in the light theme: four wallets, each with its icon and balance, from cold storage to a family vault"
-        widths={phoneWidths}
-        sizes={phoneSizes}
-        loading="lazy"
-        class="block h-auto max-w-[320px] min-w-0 flex-1"
-      />
-      <Image
-        src={androidWallet}
-        alt="A wallet opened in the mobile app in the dark theme: the balance, then the list of transactions with their dates and signed amounts"
-        widths={phoneWidths}
-        sizes={phoneSizes}
-        loading="lazy"
-        class="mt-10 block h-auto max-w-[320px] min-w-0 flex-1 sm:mt-16"
-      />
+  <div class="sheet py-6 md:py-10">
+    <section class="section" aria-labelledby="inputs-heading">
+      <div class="site-container">
+        <div class="mx-auto max-w-2xl text-center">
+          <h2 id="inputs-heading" class="section-title">
+            Watch any wallet you already have.
+          </h2>
+          <p class="mt-4 text-lg text-balance text-muted">
+            Paste it, open a file or scan a QR code, static or animated.
+          </p>
+        </div>
+        <ul class="tile-row mt-10">
+          {
+            inputs.map((input) => (
+              <li>
+                <span class="tile-specimen" aria-hidden="true">{input.specimen}</span>
+                <span class="tile-name">{input.name}</span>
+                <span class="tile-note">{input.note}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="tile-row tile-row-3 mt-4">
+          {
+            inputFacts.map((fact) => (
+              <li>
+                <span class="tile-specimen" aria-hidden="true">
+                  {fact.specimen}
+                  {fact.icons?.map((icon) => <Icon name={icon} size={16} />)}
+                </span>
+                <span class="tile-name">{fact.name}</span>
+                <span class="tile-note">{fact.note}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    {/* The seven features: the words on the left, the app on the right. */}
+    <div class="section">
+      <div class="site-container run" data-run>
+        <section aria-labelledby="feature-android" data-on>
+          <Feature
+            id="feature-android"
+            title="Also in your pocket."
+            lead="The same wallets on your phone. Scan an animated QR code on the desktop to bring them over."
+            facts={[
+              "Every wallet on one screen, with its icon and its balance",
+              "Home screen widgets, amounts hidden until you ask for them",
+              "Live notifications in the background, even after a reboot",
+              "Light and dark mode",
+            ]}
+            class="run-text"
+          />
+          <div class="run-shot phone-panel">
+            <Phone
+              src={androidWallets}
+              alt="The home screen of the Gerfaut mobile app in the light theme: four wallets, each with its icon and balance, from cold storage to a family vault"
+              sizes={phoneSizes}
+            />
+            <Phone
+              src={androidWallet}
+              alt="A wallet opened in the mobile app in the dark theme: the balance, then the list of transactions with their dates and signed amounts"
+              sizes={phoneSizes}
+            />
+          </div>
+        </section>
+        <section aria-labelledby="feature-transactions">
+          <Feature
+            id="feature-transactions"
+            title="Every transaction, in full."
+            lead="Open any transaction and see where the coins come from, where they go, and what the fee cost."
+            class="run-text"
+          />
+          <Shot
+            class="run-shot"
+            start={0.07}
+            src={transaction}
+            alt="The Transactions page of the desktop app with a transaction opened over it: the amount received, its confirmation and block, then a diagram with the input on the left, the two outputs on the right and the fee below"
+          />
+        </section>
+        <section aria-labelledby="feature-backup">
+          <Feature
+            id="feature-backup"
+            title="One backup, both devices."
+            lead="Every wallet you watch, encrypted with a password you choose, restored on any device."
+            facts={[
+              "A file, or an animated QR code the phone scans from the desktop screen",
+              "Holds descriptors and addresses, never a private key",
+              "A wallet's history as a CSV file, filtered by date and direction",
+              "Everything stays on your machines",
+            ]}
+            class="run-text"
+          />
+          <Shot
+            class="run-shot"
+            start={0.26}
+            src={backup}
+            alt="The Backup and sync settings of the desktop app with the Export a backup dialog open: the wallets to include, a switch for the node settings, and the password typed twice"
+          />
+        </section>
+        <section aria-labelledby="feature-node">
+          <Feature
+            id="feature-node"
+            title="Your node. Tor built in."
+            lead="Electrum or Esplora, yours or a public one. An .onion server needs nothing else installed."
+            facts={[
+              "electrs or Fulcrum over TLS or plain TCP, Esplora over HTTPS or HTTP",
+              "Self-signed certificates pinned by their fingerprint",
+              "With notifications on, new payments show within seconds over Electrum, the Automatic server included, and a little later over Esplora",
+              "A different server for each network",
+            ]}
+            class="run-text"
+          />
+          <Shot
+            class="run-shot"
+            src={node}
+            alt="The Network settings of the desktop app: the Backend card with the choice between a public API, an Esplora or an Electrum server you run, then the Tor card"
+          />
+        </section>
+        <section aria-labelledby="feature-security">
+          <Feature
+            id="feature-security"
+            title="Locked, encrypted, disguised."
+            lead="Your wallets are encrypted on disk, and a lock keeps them from anyone holding your device."
+            facts={[
+              "A PIN or a password to open the app, biometrics on Android",
+              "Stealth mode on Android: a real calculator hides the app, type your PIN and press equals",
+              "On Android, a lock also blocks screenshots and blanks Gerfaut in the recent apps",
+              "Wrong guesses slow down: three tries, then a growing delay",
+            ]}
+            class="run-text"
+          />
+          <div class="run-shot phone-panel">
+            <Phone
+              src={security}
+              alt="An Android phone showing a plain calculator: the stealth mode of the Gerfaut app, which opens when the PIN is typed and equals is pressed"
+              sizes={phoneSizes}
+            />
+            <Phone
+              src={lock}
+              alt="The lock screen of the mobile app: the Gerfaut mark, the word Locked, an empty PIN field and an Unlock button"
+              sizes={phoneSizes}
+            />
+          </div>
+        </section>
+        <section aria-labelledby="feature-policy">
+          <Feature
+            id="feature-policy"
+            title="Miniscript, read in plain words."
+            lead="Every spending path of a descriptor, each timelock counted down to the block or the date it opens."
+            facts={[
+              "Recovery and inheritance paths: which coins are unlocked, and when the next ones open",
+              "Every signing key with its fingerprint and derivation path",
+              "The raw descriptor, one click away",
+            ]}
+            class="run-text"
+          >
+            {/* The policy of the wallet in the picture, and the sentence the
+                app makes of it. */}
+            <div class="reading mt-6">
+              <p class="font-data">or_d(pk(A),and_v(v:pkh(B),older(3)))</p>
+              <p>Key A signs. A recovery key can spend once a coin has waited about 30&nbsp;minutes.</p>
+            </div>
+          </Feature>
+          <Shot
+            class="run-shot"
+            src={policy}
+            alt="The Policy page of the desktop app: the primary key can spend now, a recovery key can spend after a wait of three blocks, about 30 minutes"
+          />
+        </section>
+        <section aria-labelledby="feature-broadcast">
+          <Feature
+            id="feature-broadcast"
+            title="Broadcast raw transactions."
+            lead="Send a transaction signed elsewhere and follow it until it confirms. Gerfaut never signs."
+            facts={[
+              "Paste a PSBT or a raw transaction, open a file, or scan an animated QR code",
+              "Inputs, outputs and fee shown before you send",
+              "A warning for anything odd: a missing signature, a high fee, dust",
+              "Sent through your server, over Tor when it is an .onion",
+            ]}
+            class="run-text"
+          />
+          <Shot
+            class="run-shot"
+            src={broadcast}
+            alt="The Broadcast page of the desktop app with a transaction ready to send: its input on the left, its two outputs on the right, the fee below, and the pill Ready to broadcast"
+          />
+        </section>
+      </div>
     </div>
-  </Feature>
+  </div>
 
-  <Feature
-    id="feature-transactions"
-    title="Every transaction, in full."
-    lead="Open any transaction and see where the coins come from, where they go, and what the fee cost."
-    reverse
-  >
-    <figure class="shot">
-      <Image
-        src={transaction}
-        alt="The Transactions page of the desktop app with a transaction opened over it: the amount received, its confirmation and block, then a diagram with the input on the left, the two outputs on the right and the fee below"
-        widths={desktopWidths}
-        sizes={desktopSizes}
-        quality={90}
-        loading="lazy"
-      />
-    </figure>
-  </Feature>
-
-  <Feature
-    id="feature-backup"
-    title="One backup, both devices."
-    lead="Every wallet you watch, encrypted with a password you choose, restored on any device."
-    facts={[
-      "A file, or an animated QR code the phone scans from the desktop screen",
-      "Holds descriptors and addresses, never a private key",
-      "A wallet's history as a CSV file, filtered by date and direction",
-      "Everything stays on your machines",
-    ]}
-  >
-    <figure class="shot">
-      <Image
-        src={backup}
-        alt="The Backup and sync settings of the desktop app with the Export a backup dialog open: the wallets to include, a switch for the node settings, and the password typed twice"
-        widths={desktopWidths}
-        sizes={desktopSizes}
-        quality={90}
-        loading="lazy"
-      />
-    </figure>
-  </Feature>
-
-  <Feature
-    id="feature-node"
-    title="Your node. Tor built in."
-    lead="Electrum or Esplora, yours or a public one. An .onion server needs nothing else installed."
-    facts={[
-      "electrs or Fulcrum over TLS or plain TCP, Esplora over HTTPS or HTTP",
-      "Self-signed certificates pinned by their fingerprint",
-      "With notifications on, new payments show within seconds over Electrum, the Automatic server included, and a little later over Esplora",
-      "A different server for each network",
-    ]}
-    reverse
-  >
-    <figure class="shot">
-      <Image
-        src={node}
-        alt="The Network settings of the desktop app: the Backend card with the choice between a public API, an Esplora or an Electrum server you run, then the Tor card"
-        widths={desktopWidths}
-        sizes={desktopSizes}
-        quality={90}
-        loading="lazy"
-      />
-    </figure>
-  </Feature>
-
-  <Feature
-    id="feature-security"
-    title="Locked, encrypted, disguised."
-    lead="Your wallets are encrypted on disk, and a lock keeps them from anyone holding your device."
-    facts={[
-      "A PIN or a password to open the app, biometrics on Android",
-      "Stealth mode on Android: a real calculator hides the app, type your PIN and press equals",
-      "On Android, a lock also blocks screenshots and blanks Gerfaut in the recent apps",
-      "Wrong guesses slow down: three tries, then a growing delay",
-    ]}
-  >
-    <div class="mx-auto flex max-w-md items-start justify-center gap-4 sm:gap-6 md:max-w-[664px] lg:max-w-none">
-      <Image
-        src={security}
-        alt="An Android phone showing a plain calculator: the stealth mode of the Gerfaut app, which opens when the PIN is typed and equals is pressed"
-        widths={phoneWidths}
-        sizes={phoneSizes}
-        loading="lazy"
-        class="block h-auto max-w-[320px] min-w-0 flex-1"
-      />
-      <Image
-        src={lock}
-        alt="The lock screen of the mobile app: the Gerfaut mark, the word Locked, an empty PIN field and an Unlock button"
-        widths={phoneWidths}
-        sizes={phoneSizes}
-        loading="lazy"
-        class="mt-10 block h-auto max-w-[320px] min-w-0 flex-1 sm:mt-16"
-      />
-    </div>
-  </Feature>
-
-  <Feature
-    id="feature-policy"
-    title="Miniscript, read in plain words."
-    lead="Every spending path of a descriptor, each timelock counted down to the block or the date it opens."
-    facts={[
-      "Recovery and inheritance paths: which coins are unlocked, and when the next ones open",
-      "Every signing key with its fingerprint and derivation path",
-      "The raw descriptor, one click away",
-    ]}
-    reverse
-  >
-    <figure class="shot">
-      <Image
-        src={policy}
-        alt="The Policy page of the desktop app: the primary key can spend now, a recovery key can spend after a wait of three blocks, about 30 minutes"
-        widths={desktopWidths}
-        sizes={desktopSizes}
-        quality={90}
-        loading="lazy"
-      />
-    </figure>
-  </Feature>
-
-  <Feature
-    id="feature-broadcast"
-    title="Broadcast raw transactions."
-    lead="Send a transaction signed elsewhere and follow it until it confirms. Gerfaut never signs."
-    facts={[
-      "Paste a PSBT or a raw transaction, open a file, or scan an animated QR code",
-      "Inputs, outputs and fee shown before you send",
-      "A warning for anything odd: a missing signature, a high fee, dust",
-      "Sent through your server, over Tor when it is an .onion",
-    ]}
-  >
-    <figure class="shot">
-      <Image
-        src={broadcast}
-        alt="The Broadcast page of the desktop app with a transaction ready to send: its input on the left, its two outputs on the right, the fee below, and the pill Ready to broadcast"
-        widths={desktopWidths}
-        sizes={desktopSizes}
-        quality={90}
-        loading="lazy"
-      />
-    </figure>
-  </Feature>
-
-  <section class="section border-t border-border" aria-labelledby="source-heading">
-    <div
-      class="site-container grid items-center gap-10 xl:grid-cols-2 xl:gap-16"
-    >
+  <section class="dark-island pt-16 pb-10 md:pt-24 md:pb-14" aria-labelledby="source-heading">
+    <div class="site-container beside items-center">
       <div class="max-w-lg">
         <h2 id="source-heading" class="section-title">
           Read the code. Check every file.
         </h2>
         <ul class="fact-list mt-6">
           {
-            sourceFacts.map((fact) => (
-              <li>
-                <Icon name="check" size={16} />
-                <span>{fact}</span>
-              </li>
-            ))
+            sourceFacts.map((fact) => <li>{fact}</li>)
           }
         </ul>
         <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
           <Button href={ownerUrl} icon="github" external>
             Read the code on GitHub
           </Button>
-          <Button href="/download#verify" variant="quiet">Verify a download</Button>
+          <Button href="/download#verify" variant="quiet" icon="shield-check">
+            Verify a download
+          </Button>
         </div>
       </div>
-      <pre class="dark-island terminal"><code><span class="prompt">$</span> <Fragment set:html={codeWords("minisign -Vm SHA256SUMS \\")} />
-<Fragment set:html={codeWords("    -P RWTz3c4gUmglCX5Uvjthigz1ts3TS3ZSdhRNpFgOJRW/Wr4XjGlqTR3O")} />
+      <pre class="terminal" role="group" aria-label="The commands that check a release" data-terminal><code><span class="prompt">$</span> minisign -Vm SHA256SUMS \
+    -P <span class="key">RWTz3c4gUmglCX5Uvjthigz1ts3TS3ZSdhRNpFgOJRW/Wr4XjGlqTR3O</span>
 <span class="out">Signature and comment signature verified</span>
-<span class="out">Trusted comment: Gerfaut v0.1.0</span>
-<span class="prompt">$</span> <Fragment set:html={codeWords("sha256sum --check SHA256SUMS --ignore-missing")} />
-<span class="out">Gerfaut_0.1.0_amd64.AppImage: OK</span></code></pre>
+<span class="out">Trusted comment: Gerfaut {tag}</span>
+<span class="prompt">$</span> sha256sum --check SHA256SUMS --ignore-missing
+<span class="out">Gerfaut_{tag.slice(1)}_amd64.AppImage: OK</span></code></pre>
     </div>
   </section>
 
-  <section class="section border-t border-border" aria-labelledby="cta-heading">
+  <section class="dark-island pt-14 pb-20 md:pt-20 md:pb-28" aria-labelledby="cta-heading">
     <div class="site-container text-center">
-      <h2 id="cta-heading" class="section-title mx-auto max-w-2xl">
+      {/* The wallets of the pictures above, as the app lists them: a
+          picture too, drawn here. */}
+      <ul class="wallet-list mx-auto mb-10" aria-hidden="true">
+        {
+          wallets.map((wallet) => (
+            <li>
+              <Icon name={wallet.icon} size={18} />
+              <span class="font-medium">{wallet.name}</span>
+              <span class="ml-auto tabular-nums">
+                {wallet.amount} <span class="text-muted">BTC</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <h2 id="cta-heading" class="hero-title mx-auto max-w-3xl">
         Your cold storage deserves a watcher.
       </h2>
       <div class="mt-8 flex flex-col items-center gap-3">
@@ -356,10 +406,54 @@ const sourceFacts = [
       </div>
     </div>
   </section>
+  <Viewer />
 </Base>
 
 <script>
   import { detectPlatform } from "../lib/platform";
+  import { followReading } from "../lib/reading";
+
+  // The features on a wide screen: one place on the right for the app,
+  // which stays and turns to what is being read. The style sheet stacks
+  // the pictures; `data-on` says which one shows. A picture reached with
+  // the keyboard brings its own words along.
+  for (const run of document.querySelectorAll("[data-run]")) {
+    const sections = Array.from(run.querySelectorAll<HTMLElement>(":scope > section"));
+    const turn = (to: Element | null) => {
+      for (const section of sections) section.toggleAttribute("data-on", section === to);
+    };
+    // A line just under the middle of the window.
+    let reading = -1;
+    followReading(
+      sections.map((section) => section.querySelector<HTMLElement>(".section-title")),
+      0.55,
+      (index) => {
+        if (index === reading) return;
+        reading = index;
+        turn(sections[index] ?? null);
+      },
+    );
+    run.addEventListener("focusin", (event) => {
+      const target = event.target as Element;
+      const section = target.closest("section");
+      if (!section || section.hasAttribute("data-on") || !target.matches(":focus-visible")) return;
+      // One picture under the other, each stands beside its own words.
+      if (getComputedStyle(section).display !== "contents") return;
+      turn(section);
+      section.querySelector(".run-text")?.scrollIntoView({ block: "center" });
+    });
+  }
+
+  // The terminal is a stop of the keyboard only where it scrolls.
+  const terminal = document.querySelector<HTMLElement>("[data-terminal]");
+  if (terminal) {
+    const fit = new ResizeObserver(() => {
+      if (terminal.scrollWidth > terminal.clientWidth) terminal.tabIndex = 0;
+      else terminal.removeAttribute("tabindex");
+    });
+    fit.observe(terminal);
+    fit.observe(terminal.firstElementChild!);
+  }
 
   // The download buttons point at the card of the visitor's system on
   // the download page, and name it. Anything else keeps the generic

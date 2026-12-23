@@ -1,0 +1,40 @@
+---
+import { Image, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Icon from "./Icon.astro";
+
+/** A desktop picture of a feature: the whole window in its frame, and a
+    link that opens it in full. At 640px, and more so on a phone, the
+    small print of the app cannot be read: the link leads to the largest
+    file, and the script of Viewer.astro shows it over the page instead. */
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  /** Where the picture opens on a screen too narrow for it, as a share of
+      its width. The sidebar of the app takes the first fifth. */
+  start?: number;
+  class?: string;
+}
+
+const { src, alt, start = 0.21, class: className } = Astro.props;
+
+// Every desktop picture is the whole window, 1150 logical pixels wide at
+// 2x. From 1280px up it is shown at 640px, so that a 640px file is never
+// resampled.
+const full = await getImage({ src, width: src.width, quality: 90 });
+---
+
+<figure class:list={["shot-figure", className]}>
+  <a href={full.src} class="shot shot-open" data-shot={start}>
+    <span class="sr-only">Enlarge:</span>
+    <Image
+      src={src}
+      alt={alt}
+      widths={[640, 960, 1280, 1600, 2300]}
+      sizes="(min-width: 1280px) 640px, (min-width: 1024px) 55vw, calc(100vw - 32px)"
+      quality={90}
+      loading="lazy"
+    />
+  </a>
+  <span class="shot-zoom"><Icon name="maximize-2" size={16} /></span>
+</figure>
