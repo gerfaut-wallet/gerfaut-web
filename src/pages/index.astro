@@ -32,12 +32,6 @@ const inputs = [
   { name: "BSMS", note: "Coordinator exports, BIP‑129", specimen: "BSMS 1.0" },
 ] as const;
 
-const inputFacts = [
-  "Mainnet, signet, testnet4 and regtest",
-  "Several wallets, each with its name and icon, in your order",
-  "Sparrow and Coldcard exports read as they are",
-] as const;
-
 // The wallets of the Android picture, as the app lists them.
 const wallets = [
   { icon: "snowflake", name: "Cold storage", amount: "0.67596886" },
@@ -46,7 +40,28 @@ const wallets = [
   { icon: "landmark", name: "Inheritance", amount: "0.13765419" },
 ] as const;
 
-const phoneSizes = "(min-width: 1024px) 252px, (min-width: 640px) 252px, 45vw";
+// Three more facts in the same frame. Their specimens: how an address
+// starts on each network, the icons of those wallets, and the name a
+// Coldcard gives its file.
+const inputFacts = [
+  {
+    name: "Four networks",
+    note: "Mainnet, signet, testnet4 and regtest",
+    specimen: "bc1q… tb1q… bcrt1q…",
+  },
+  {
+    name: "Several wallets",
+    note: "Each with its name and icon, in your order",
+    icons: wallets.map((wallet) => wallet.icon),
+  },
+  {
+    name: "Sparrow and Coldcard",
+    note: "Their exports read as they are",
+    specimen: "coldcard-export.json",
+  },
+];
+
+const phoneSizes = "(min-width: 640px) 252px, 40vw";
 
 const sourceFacts = [
   "Open source under AGPL-3.0",
@@ -156,12 +171,16 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
             ))
           }
         </ul>
-        <ul class="check-line mt-8">
+        <ul class="tile-row tile-row-3 mt-4">
           {
             inputFacts.map((fact) => (
               <li>
-                <Icon name="check" size={16} />
-                <span>{fact}</span>
+                <span class="tile-specimen" aria-hidden="true">
+                  {fact.specimen}
+                  {fact.icons?.map((icon) => <Icon name={icon} size={16} />)}
+                </span>
+                <span class="tile-name">{fact.name}</span>
+                <span class="tile-note">{fact.note}</span>
               </li>
             ))
           }
@@ -342,12 +361,7 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
         </h2>
         <ul class="fact-list mt-6">
           {
-            sourceFacts.map((fact) => (
-              <li>
-                <Icon name="check" size={16} />
-                <span>{fact}</span>
-              </li>
-            ))
+            sourceFacts.map((fact) => <li>{fact}</li>)
           }
         </ul>
         <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">

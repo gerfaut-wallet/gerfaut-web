@@ -1,7 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import Icon from "../components/Icon.astro";
-import Card from "../components/ui/Card.astro";
 import { repoUrl } from "../lib/github";
 
 // What the apps send and to whom, as the code of the release does it.
@@ -103,24 +101,21 @@ const separator = (i: number, count: number) =>
       </nav>
 
       <div class="mx-auto min-w-0 max-w-[680px] lg:mx-0">
-        <Card class="p-4 sm:p-6">
-          <h2 id="never" class="font-display text-h1">{sections.never}</h2>
-          <ul class="fact-list mt-4">
+        <div class="register">
+          <h2 id="never" class="register-title font-display text-h1">{sections.never}</h2>
+          <ul class="fact-list">
             {
               never.map((line) => (
                 <li>
-                  <Icon name="x" size={16} class="fact-never" />
                   {/* A word with a hyphen stays on one line. */}
-                  <span>
-                    {line.split(/(\S+-\S+)/).map((part, i) =>
-                      i % 2 ? <span class="whitespace-nowrap">{part}</span> : part,
-                    )}
-                  </span>
+                  {line.split(/(\S+-\S+)/).map((part, i) =>
+                    i % 2 ? <span class="whitespace-nowrap">{part}</span> : part,
+                  )}
                 </li>
               ))
             }
           </ul>
-        </Card>
+        </div>
 
         <h2 id="stays" class="mt-14 font-display text-h1">{sections.stays}</h2>
         <p class="mt-3">

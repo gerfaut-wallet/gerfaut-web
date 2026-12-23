@@ -1,8 +1,6 @@
 ---
-import Icon from "./Icon.astro";
-
-/** The words of a feature: a title, one line and a few facts, each led by
-    a check. The page sets them beside a picture. `facts` may be left out:
+/** The words of a feature: a title, one line and a few facts in a frame.
+    The page sets them beside a picture. `facts` may be left out:
     the title and the line say it all, the picture does the rest. Whatever
     is put inside goes between the line and the facts. */
 interface Props {
@@ -23,12 +21,7 @@ const { id, title, lead, facts = [], class: className } = Astro.props;
   {
     facts.length > 0 && (
       <ul class="fact-list mt-6">
-        {facts.map((fact) => (
-          <li>
-            <Icon name="check" size={16} />
-            <span>{fact}</span>
-          </li>
-        ))}
+        {facts.map((fact) => <li>{fact}</li>)}
       </ul>
     )
   }

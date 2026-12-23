@@ -1034,9 +1034,12 @@ main:has(> .sheet:last-child) + footer {
   .feature > * {
     max-width: 32rem;
   }
+  .feature > :is(.fact-list, .reading) {
+    max-width: none;
+  }
   .feature > .fact-list {
     order: 1;
-    margin-top: 32px;
+    margin-top: 40px;
   }
   .feature ~ :is(.phone-panel, .run-shot) {
     margin-top: 28px;
@@ -1196,21 +1199,28 @@ main:has(> .sheet:last-child) + footer {
 .register > div + div {
   border-top: 1px solid var(--color-border);
 }
+/* The same with a title for the whole, and facts under it. */
+.register-title {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-sunken);
+}
+.register > .fact-list {
+  border: 0;
+  border-radius: 0;
+}
 @media (min-width: 640px) {
-  .register :is(dt, dd) {
+  .register :is(dt, dd),
+  .register .fact-list > li,
+  .register-title {
     padding-inline: 24px;
   }
-}
-
-/* The padding of a tile, shared with the facts set under the row. */
-.tile-row,
-.check-line {
-  --tile-padding: 20px;
 }
 
 /* A row of tiles separated by hairlines: one hairline of background
    shows through the 1px gap between surfaces. */
 .tile-row {
+  --tile-padding: 20px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1px;
@@ -1232,6 +1242,16 @@ main:has(> .sheet:last-child) + footer {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+/* A second row under the first, in the same frame: three tiles, each as
+   wide as two of the six above. */
+.tile-row-3 {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .tile-row-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .tile-row > li {
   display: flex;
   flex-direction: column;
@@ -1241,6 +1261,10 @@ main:has(> .sheet:last-child) + footer {
 /* What the format looks like, a few characters of it: the code on the
    sunken surface, the words under it. */
 .tile-specimen {
+  display: flex;
+  min-height: calc(var(--text-data) * var(--text-data--line-height) + 25px);
+  align-items: center;
+  gap: 12px;
   margin-bottom: 16px;
   padding: 12px var(--tile-padding);
   border-bottom: 1px solid var(--color-border);
@@ -1272,61 +1296,22 @@ main:has(> .sheet:last-child) + footer {
   text-wrap: balance;
 }
 
-/* Three short facts under a row of tiles, each led by a check, on the
-   grid of the tiles: the same hairline gap, border and padding, so the
-   checks line up with the text of the tiles above. One fact per line
-   on phones, three columns from 640px, where the tiles go by three
-   and then by six. */
-.check-line {
-  display: grid;
-  gap: 10px 1px;
-  padding: 0;
-  margin-inline: 1px;
-  margin-bottom: 0;
-  list-style: none;
-  font-size: var(--text-body-sm);
-  color: var(--color-text);
-}
-@media (min-width: 640px) {
-  .check-line {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.check-line > li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding-inline: var(--tile-padding);
-  text-wrap: balance;
-}
-.check-line svg {
-  flex-shrink: 0;
-  margin-top: var(--icon-on-body-sm);
-  color: var(--color-primary);
-}
-
-/* Bulleted facts under a section title, one check per line. */
+/* Facts in the frame of the tiles: one under the other, a hairline between
+   two. */
 .fact-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   padding: 0;
   margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   list-style: none;
 }
 .fact-list > li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  padding: 12px 16px;
 }
-.fact-list svg {
-  flex-shrink: 0;
-  margin-top: 4px;
-  color: var(--color-primary);
-}
-/* What is never done is crossed out, and calls for no attention. */
-.fact-list .fact-never {
-  color: var(--color-muted);
+.fact-list > li + li {
+  border-top: 1px solid var(--color-border);
 }
 
 /* The terminal card, one step above the shell it sits on: mono text, the
