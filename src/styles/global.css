@@ -218,6 +218,7 @@ body {
     animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
   html {
@@ -605,7 +606,7 @@ main:has(> .sheet:last-child) + footer {
 }
 
 /* A picture that opens in full: the whole frame is the link, and the sign
-   of it sits astride the corner, clear of what the picture says. */
+   of it sits astride the bottom edge, inside the width of the page. */
 .shot-figure {
   position: relative;
   margin: 0;
@@ -619,8 +620,8 @@ main:has(> .sheet:last-child) + footer {
 }
 .shot-zoom {
   position: absolute;
-  right: -10px;
-  bottom: -10px;
+  right: 16px;
+  bottom: -18px;
   display: inline-flex;
   width: 36px;
   height: 36px;
@@ -810,8 +811,20 @@ main:has(> .sheet:last-child) + footer {
   }
 }
 @media (min-width: 768px) {
+  .stage {
+    padding-right: 15.97%;
+  }
+  /* Beside the phone, over nothing the window says. */
+  .stage-zoom {
+    right: calc(4.96% + 16px);
+  }
   .stage-phone {
-    display: none;
+    right: 0;
+    bottom: -32px;
+    width: 20.14%;
+  }
+  .stage-phone > .phone {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
 }
 @media (min-width: 1024px) {
@@ -820,38 +833,13 @@ main:has(> .sheet:last-child) + footer {
     display: none;
   }
 }
-@media (min-width: 1360px) {
+/* The window at 968px: its picture is a file of that very width. */
+@media (min-width: 1248px) {
+  .stage {
+    padding-right: 184px;
+  }
   .stage-phone {
-    top: 56px;
-    bottom: auto;
-    /* 20px short of the edge of the screen, and 56px over the window: the
-       scale of its chart starts 8px further in. */
-    --margin: min(168px, (100vw - 1200px) / 2 + 4px);
-    right: calc(-1 * var(--margin));
-    display: block;
-    width: calc(var(--margin) + 56px);
-  }
-}
-
-/* A feature beside its phones: the words first in the page and on a
-   phone, the picture on the left from 1024px. */
-.feature-split {
-  display: grid;
-  gap: 32px;
-}
-@media (min-width: 1024px) {
-  .feature-split {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: center;
-    column-gap: 64px;
-  }
-  .feature-split > .phone-panel {
-    order: -1;
-  }
-}
-@media (min-width: 1280px) {
-  .feature-split {
-    grid-template-columns: 642px minmax(0, 1fr);
+    width: 232px;
   }
 }
 
@@ -889,7 +877,6 @@ main:has(> .sheet:last-child) + footer {
     display: block;
     align-self: start;
     max-width: 216px;
-    margin-left: -12px;
   }
 }
 .contents-link {
@@ -936,62 +923,40 @@ main:has(> .sheet:last-child) + footer {
   color: var(--color-surface);
 }
 
-/* The panel two phones stand on: sunken on the sheet, or the shell. */
+/* Two phones side by side on the sheet. On a wide screen their box has the
+   place and the size of the desktop window: they stand taller than it, and
+   end on its left and right edges. */
 .phone-panel {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 252px));
+  grid-template-columns: repeat(2, minmax(0, 280px));
   justify-content: center;
-  align-items: start;
   gap: 16px;
-  padding: 32px 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-sunken);
-}
-.phone-panel.dark-island {
-  background: var(--color-background);
-}
-/* Two themes on the two surfaces of the desktop app: the light phone on
-   the shell, the dark one on the sheet. */
-.phone-panel-split {
-  position: relative;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  justify-items: center;
-  gap: 0;
-  padding-right: 8px;
-  padding-left: 0;
-  border-color: var(--color-shell);
-  background: var(--color-shell);
-}
-.phone-panel-split::before {
-  position: absolute;
-  inset: 8px 8px 8px calc(50% - 4px);
-  border-radius: var(--radius-md);
-  background: var(--color-sunken);
-  content: "";
-}
-.phone-panel-split > .phone {
-  position: relative;
-  width: min(252px, 100% - 24px);
-}
-.phone-panel > :last-child {
-  margin-top: 40px;
 }
 @media (min-width: 640px) {
-  .phone-panel:not(.phone-panel-split) {
-    gap: 24px;
-    padding-inline: 32px;
-  }
   .phone-panel {
-    padding-block: 48px;
+    gap: 40px;
   }
-  .phone-panel > :last-child {
-    margin-top: 64px;
+}
+@media (min-width: 1024px) {
+  .phone-panel {
+    aspect-ratio: 642 / 403;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    justify-content: space-between;
+    min-height: 0;
+    margin-block: 92px;
+  }
+  .phone-panel > .phone {
+    width: min(100%, (100dvh - 112px) / 2.09);
+  }
+  .phone-panel > .phone:last-child {
+    justify-self: end;
   }
 }
 
-/* A run of features that all show the desktop window: the words, then the
-   picture, one feature after the other. */
+/* The features: the words, then the app, one feature after the other. From
+   1024px the words are on the left and the app on the right, in every one
+   of them. */
 .run,
 .run > section {
   display: grid;
@@ -1013,33 +978,10 @@ main:has(> .sheet:last-child) + footer {
   }
 }
 
-/* The title being read carries the mark of the current page of the app. */
-.run .section-title {
-  position: relative;
-}
-.run .section-title::before {
-  position: absolute;
-  top: 0.12em;
-  bottom: 0.08em;
-  left: -14px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--color-primary);
-  content: "";
-  opacity: 0;
-  transition: opacity var(--motion-slow) var(--ease-out-toundra);
-}
-@media (scripting: enabled) {
-  .run > [data-on] .section-title::before {
-    opacity: 1;
-  }
-}
-
 /* In one column, the picture comes right after the line that announces it,
    and the facts under the picture. The page keeps them in the order they
    are read in. */
 @media (max-width: 1023px) {
-  .feature-split,
   .run > section {
     gap: 0;
   }
@@ -1056,31 +998,23 @@ main:has(> .sheet:last-child) + footer {
     order: 1;
     margin-top: 40px;
   }
-  .feature ~ :is(.phone-panel, .run-shot) {
+  .feature ~ .run-shot {
     margin-top: 28px;
-  }
-  /* The mark stands in the margin of the page. */
-  .run .section-title::before {
-    left: -11px;
   }
 }
 
-/* On a wide screen, one window for the whole run, as in the app: it keeps
-   its place in the middle of the screen and turns to the page of the
-   feature being read, while the words scroll beside it as usual. The
-   pictures are stacked in one sticky place and the script of the page says
-   which one shows. The words of the others wait in the muted colour. */
+/* On a wide screen, one place for the app from the first feature to the
+   last: it stays in the middle of the screen, on the right, and turns to
+   the feature being read while the words scroll beside it as usual. The
+   pictures are stacked in that sticky place, all of one width, and the
+   script of the page says which one shows. The words of the others wait in
+   the muted colour. */
 @media (min-width: 1024px) and (min-height: 560px) and (scripting: enabled) {
   .run {
     --window: min(402px, (100vw - 64px) * 0.36);
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: repeat(7, auto);
     gap: 0 64px;
-  }
-  .run-2 {
-    grid-template-rows: repeat(2, auto);
-  }
-  .run-3 {
-    grid-template-rows: repeat(3, auto);
   }
   .run > section {
     display: contents;
@@ -1106,10 +1040,29 @@ main:has(> .sheet:last-child) + footer {
     grid-column: 2;
     grid-row: 1 / -1;
     align-self: start;
+    margin-block: 0;
     opacity: 0;
     pointer-events: none;
-    /* The page before stays until the new one covers it. */
+    /* The window before stays until the new one covers it. */
     transition: opacity 0s linear var(--motion-slow);
+  }
+  /* The first phones stand clear of the table above them. */
+  .run > section:first-child .run-shot {
+    margin-top: 72px;
+  }
+  /* Phones stand taller than what covers them, and the sign of a window
+     hangs under it: they fade out. */
+  .run .phone-panel {
+    transition: opacity var(--motion-slow) var(--ease-out-toundra);
+  }
+  .run .shot-zoom {
+    transition:
+      opacity var(--motion-slow) var(--ease-out-toundra),
+      background-color var(--motion-fast) var(--ease-out-toundra),
+      color var(--motion-fast) var(--ease-out-toundra);
+  }
+  .run > section:not([data-on]) .shot-zoom {
+    opacity: 0;
   }
   .run > [data-on] .run-shot {
     z-index: 1;

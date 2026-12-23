@@ -127,8 +127,8 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
             <Image
               src={hero}
               alt="The Gerfaut desktop app on a wallet named Cold storage: a total balance of 0.676 BTC, a balance history chart, the watch status and the latest received transactions"
-              widths={[800, 1150, 1600, 2300]}
-              sizes="(min-width: 1248px) 1150px, calc(100vw - 34px)"
+              widths={[800, 966, 1280, 1932, 2300]}
+              sizes="(min-width: 1248px) 966px, (min-width: 768px) 81vw, calc(100vw - 34px)"
               quality={90}
               loading="eager"
               fetchpriority="high"
@@ -189,38 +189,36 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
       </div>
     </section>
 
-    <section class="section" aria-labelledby="feature-android">
-      <div class="site-container feature-split">
-        <Feature
-          id="feature-android"
-          title="Also in your pocket."
-          lead="The same wallets on your phone. Scan an animated QR code on the desktop to bring them over."
-          facts={[
-            "Every wallet on one screen, with its icon and its balance",
-            "Home screen widgets, amounts hidden until you ask for them",
-            "Live notifications in the background, even after a reboot",
-            "Light and dark mode",
-          ]}
-        />
-        <div class="phone-panel phone-panel-split">
-          <Phone
-            class="dark-island"
-            src={androidWallets}
-            alt="The home screen of the Gerfaut mobile app in the light theme: four wallets, each with its icon and balance, from cold storage to a family vault"
-            sizes={phoneSizes}
-          />
-          <Phone
-            src={androidWallet}
-            alt="A wallet opened in the mobile app in the dark theme: the balance, then the list of transactions with their dates and signed amounts"
-            sizes={phoneSizes}
-          />
-        </div>
-      </div>
-    </section>
-
+    {/* The seven features: the words on the left, the app on the right. */}
     <div class="section">
-      <div class="site-container run run-3" data-run>
-        <section aria-labelledby="feature-transactions" data-on>
+      <div class="site-container run" data-run>
+        <section aria-labelledby="feature-android" data-on>
+          <Feature
+            id="feature-android"
+            title="Also in your pocket."
+            lead="The same wallets on your phone. Scan an animated QR code on the desktop to bring them over."
+            facts={[
+              "Every wallet on one screen, with its icon and its balance",
+              "Home screen widgets, amounts hidden until you ask for them",
+              "Live notifications in the background, even after a reboot",
+              "Light and dark mode",
+            ]}
+            class="run-text"
+          />
+          <div class="run-shot phone-panel">
+            <Phone
+              src={androidWallets}
+              alt="The home screen of the Gerfaut mobile app in the light theme: four wallets, each with its icon and balance, from cold storage to a family vault"
+              sizes={phoneSizes}
+            />
+            <Phone
+              src={androidWallet}
+              alt="A wallet opened in the mobile app in the dark theme: the balance, then the list of transactions with their dates and signed amounts"
+              sizes={phoneSizes}
+            />
+          </div>
+        </section>
+        <section aria-labelledby="feature-transactions">
           <Feature
             id="feature-transactions"
             title="Every transaction, in full."
@@ -273,40 +271,33 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
             alt="The Network settings of the desktop app: the Backend card with the choice between a public API, an Esplora or an Electrum server you run, then the Tor card"
           />
         </section>
-      </div>
-    </div>
-
-    <section class="section" aria-labelledby="feature-security">
-      <div class="site-container feature-split">
-        <Feature
-          id="feature-security"
-          title="Locked, encrypted, disguised."
-          lead="Your wallets are encrypted on disk, and a lock keeps them from anyone holding your device."
-          facts={[
-            "A PIN or a password to open the app, biometrics on Android",
-            "Stealth mode on Android: a real calculator hides the app, type your PIN and press equals",
-            "On Android, a lock also blocks screenshots and blanks Gerfaut in the recent apps",
-            "Wrong guesses slow down: three tries, then a growing delay",
-          ]}
-        />
-        <div class="phone-panel dark-island">
-          <Phone
-            src={security}
-            alt="An Android phone showing a plain calculator: the stealth mode of the Gerfaut app, which opens when the PIN is typed and equals is pressed"
-            sizes={phoneSizes}
+        <section aria-labelledby="feature-security">
+          <Feature
+            id="feature-security"
+            title="Locked, encrypted, disguised."
+            lead="Your wallets are encrypted on disk, and a lock keeps them from anyone holding your device."
+            facts={[
+              "A PIN or a password to open the app, biometrics on Android",
+              "Stealth mode on Android: a real calculator hides the app, type your PIN and press equals",
+              "On Android, a lock also blocks screenshots and blanks Gerfaut in the recent apps",
+              "Wrong guesses slow down: three tries, then a growing delay",
+            ]}
+            class="run-text"
           />
-          <Phone
-            src={lock}
-            alt="The lock screen of the mobile app: the Gerfaut mark, the word Locked, an empty PIN field and an Unlock button"
-            sizes={phoneSizes}
-          />
-        </div>
-      </div>
-    </section>
-
-    <div class="section">
-      <div class="site-container run run-2" data-run>
-        <section aria-labelledby="feature-policy" data-on>
+          <div class="run-shot phone-panel">
+            <Phone
+              src={security}
+              alt="An Android phone showing a plain calculator: the stealth mode of the Gerfaut app, which opens when the PIN is typed and equals is pressed"
+              sizes={phoneSizes}
+            />
+            <Phone
+              src={lock}
+              alt="The lock screen of the mobile app: the Gerfaut mark, the word Locked, an empty PIN field and an Unlock button"
+              sizes={phoneSizes}
+            />
+          </div>
+        </section>
+        <section aria-labelledby="feature-policy">
           <Feature
             id="feature-policy"
             title="Miniscript, read in plain words."
@@ -422,10 +413,10 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
   import { detectPlatform } from "../lib/platform";
   import { followReading } from "../lib/reading";
 
-  // A run of features on a wide screen: one window that stays, and turns
-  // to the page of the feature being read. The style sheet stacks the
-  // pictures; `data-on` says which one shows. A picture reached with the
-  // keyboard brings its own words along.
+  // The features on a wide screen: one place on the right for the app,
+  // which stays and turns to what is being read. The style sheet stacks
+  // the pictures; `data-on` says which one shows. A picture reached with
+  // the keyboard brings its own words along.
   for (const run of document.querySelectorAll("[data-run]")) {
     const sections = Array.from(run.querySelectorAll<HTMLElement>(":scope > section"));
     const turn = (to: Element | null) => {
