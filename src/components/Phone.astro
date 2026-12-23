@@ -1,10 +1,13 @@
 ---
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import frame from "../assets/phone-frame.svg";
 import { phoneWidths } from "../lib/phone";
 
-/** A picture of the mobile app in the frame of a phone, 748 by 1628
-    pixels, cut along the frame. `sizes` says how wide the page shows it. */
+/** A screen of the mobile app, 720 by 1600 pixels, in an Android phone
+    drawn for the site: the frame lies over the picture and leaves its
+    screen open. `sizes` says how wide the page shows the screen, nine
+    tenths of the phone. */
 interface Props {
   src: ImageMetadata;
   alt: string;
@@ -16,11 +19,7 @@ interface Props {
 const { src, alt, sizes, loading = "lazy", class: className } = Astro.props;
 ---
 
-<Image
-  src={src}
-  alt={alt}
-  widths={phoneWidths}
-  sizes={sizes}
-  loading={loading}
-  class:list={["phone", className]}
-/>
+<span class:list={["phone", className]}>
+  <Image src={src} alt={alt} widths={phoneWidths} sizes={sizes} loading={loading} />
+  <img src={frame.src} alt="" width={frame.width} height={frame.height} loading={loading} />
+</span>

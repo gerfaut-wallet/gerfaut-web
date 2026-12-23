@@ -744,23 +744,42 @@ main:has(> .sheet:last-child) + footer {
   background: var(--color-primary);
 }
 
-/* A phone, drawn with its own frame: a hairline sets it off a panel of
-   nearly the same tone. The corners are those of the frame, 58 of the 748
-   units of its width. */
+/* A phone: a screen of the app under a frame that leaves it open. The
+   shares are those of the drawing, a screen of 1080 by 2400 in a phone of
+   1206 by 2510 with corners of 167. */
 .phone {
+  position: relative;
   display: block;
+  aspect-ratio: 1206 / 2510;
+  border-radius: 13.85% / 6.65%;
+  box-shadow: var(--shadow-overlay);
+}
+.phone > img {
+  position: absolute;
+  top: 2.19%;
+  left: 5.22%;
+  width: 89.56%;
+  height: 95.62%;
+  border-radius: 8% / 3.6%;
+  /* The black of the glass goes on under the frame: at any size, nothing
+     of the page shows between the two. */
+  box-shadow: 0 0 0 2px #050608;
+}
+.phone > img:last-child {
+  inset: 0;
   width: 100%;
-  height: auto;
-  border-radius: 7.75% / 3.56%;
-  box-shadow: 0 0 0 1px var(--color-border);
+  height: 100%;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-/* The stage of the home page: the desktop window, and the phone. On a
-   small screen the words of the window are too small to read: the phone
-   comes first, wide enough for its own, and the window, whole and in
-   front of its foot, opens in full. The phone is cut on a line of its
-   list, 723 units down for the 748 of its width. From 768px the window stands alone, and from 1360px the phone sits
-   astride its right edge, most of it in the margin. */
+/* The stage of the home page: the desktop window, and the phone in front
+   of it. Together they fill the width of the page and never leave it. From
+   768px the window starts on the left edge and the phone ends on the right
+   one: it covers the margin the window keeps beside its figures, none of
+   them, and stands a little lower than the window. On a smaller screen the
+   words of the window are too small to read: the phone comes first, wide
+   enough for its own, and the window under it opens in full. */
 .stage {
   position: relative;
 }
@@ -776,22 +795,18 @@ main:has(> .sheet:last-child) + footer {
 }
 @media (max-width: 767px) {
   .stage {
-    --phone: min(288px, 100vw - 88px);
-    padding-top: calc(var(--phone) * 723 / 748);
+    display: grid;
+    gap: 32px;
   }
   .stage-window {
-    z-index: 1;
+    order: 1;
     animation-delay: 400ms;
   }
   .stage-phone {
-    top: 0;
+    position: relative;
+    justify-self: center;
+    width: min(272px, 100vw - 88px);
     animation-delay: 240ms;
-    left: calc(50% - var(--phone) / 2);
-    width: var(--phone);
-    height: calc(var(--phone) * 800 / 748);
-    border-radius: calc(var(--phone) * 58 / 748) calc(var(--phone) * 58 / 748) 0 0;
-    object-fit: cover;
-    object-position: top;
   }
 }
 @media (min-width: 768px) {

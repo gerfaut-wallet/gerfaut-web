@@ -74,7 +74,7 @@ const heroFull = await getImage({ src: hero, width: hero.width, quality: 90 });
 
 // On a small screen the phone of the hero is the first picture of the
 // page: fetched at once there, and only there.
-const heroPhoneSizes = "(min-width: 768px) 224px, 288px";
+const heroPhoneSizes = "(min-width: 768px) 208px, 244px";
 const heroPhone = await getImage({ src: androidWallet, widths: phoneWidths, sizes: heroPhoneSizes });
 
 // The terminal shows the latest desktop release, the one the apps read.
@@ -139,12 +139,13 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
           </a>
           <span class="stage-zoom shot-zoom"><Icon name="maximize-2" size={16} /></span>
         </div>
-        <Phone
-          src={androidWallet}
-          alt="The same wallet in the mobile app, in the dark theme: the balance, then the list of transactions"
-          sizes={heroPhoneSizes}
-          class="stage-phone rise rise-6"
-        />
+        <div class="stage-phone rise rise-6">
+          <Phone
+            src={androidWallet}
+            alt="The same wallet in the mobile app, in the dark theme: the balance, then the list of transactions"
+            sizes={heroPhoneSizes}
+          />
+        </div>
       </div>
     </div>
   </section>
