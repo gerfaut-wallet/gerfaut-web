@@ -1,15 +1,14 @@
 ---
 import Icon from "./Icon.astro";
 import Mark from "./Mark.astro";
-import Badge from "./ui/Badge.astro";
 import { ownerUrl } from "../lib/github";
 
-/** The header: the mark and the wordmark with the beta pill, Download
-    always in reach, and the other entries inline from 768px or behind
-    a menu button on phones. It belongs to the shell: dark on every
-    page, it stays while the sheet slides under it, as the sidebar of the
-    app does. The panel is plain markup toggled by the script below; with
-    no script it stays closed and the entries remain in the footer.
+/** The header: the mark and the wordmark, Download always in reach, and
+    the other entries inline from 768px or behind a menu button on
+    phones. It belongs to the shell: dark on every page, it stays while
+    the sheet slides under it, as the sidebar of the app does. The panel
+    is plain markup toggled by the script below; with no script it stays
+    closed and the entries remain in the footer.
 
     Download is a quiet entry while the page shows a download button of
     its own, and turns into that button everywhere else: `filled` says so
@@ -28,22 +27,18 @@ const links = [
 ---
 
 <header class="dark-island sticky top-0 z-30 border-b border-border bg-background">
-  <div class="site-container relative flex h-16 items-center justify-between gap-3">
-    <div class="flex min-w-0 items-center gap-2.5">
-      <a
-        href="/"
-        class="flex min-h-11 items-center gap-2.5 text-primary transition-colors duration-150 hover:text-primary-hover"
-        aria-label="Gerfaut home"
-      >
-        <Mark class="h-7 w-auto sm:h-8" />
-        <span class="wordmark">Gerfaut</span>
-      </a>
-      {/* Outside the link, which names itself: the pill is read after
-          it as a word of its own. Under 390px the bar has no room left
-          beside Download and the menu button, and the banner above says
-          it alone. Gone with the first stable release, like the banner. */}
-      <Badge variant="beta" class="hidden min-[390px]:inline-flex" data-beta-pill>Beta</Badge>
-    </div>
+  <div class="site-container relative flex h-16 items-center justify-between gap-2">
+    {/* One line high: when large text leaves no room beside Download,
+        the wordmark wraps below that line, out of sight, and the mark
+        stays. */}
+    <a
+      href="/"
+      class="flex h-11 min-w-0 flex-wrap content-start gap-x-2 overflow-hidden text-primary transition-colors duration-150 hover:text-primary-hover sm:gap-x-2.5"
+      aria-label="Gerfaut home"
+    >
+      <span class="flex h-11 items-center"><Mark class="h-7 w-auto sm:h-8" /></span>
+      <span class="wordmark flex h-11 items-center">Gerfaut</span>
+    </a>
     {/* Pulled out by the padding of its last entry, so that the last
         glyph of the bar ends on the edge of the page. */}
     <nav aria-label="Main" class="-mr-2 flex items-center gap-1 md:-mr-3">

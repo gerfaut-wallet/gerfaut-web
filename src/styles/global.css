@@ -1380,27 +1380,9 @@ main:has(> .sheet:last-child) + footer {
   letter-spacing: 0.04em;
   line-height: 1.4;
   white-space: nowrap;
-}
-.pill-neutral {
   background: var(--color-sunken);
   color: var(--color-muted);
   border: 1px solid var(--color-border);
-}
-
-/* The public beta, while the version starts with 0: the banner over
-   every page, the pill next to the wordmark and the note (an alert)
-   above the download cards. Amber, the tone of what is worth reading, never
-   the red of a risk: amber text, a border of that text at 25%, and a
-   surface tinted on the sheet, one step above the shell elsewhere. */
-.pill-beta {
-  background: var(--color-pending-surface);
-  color: var(--color-pending);
-  border: 1px solid var(--color-pending-border);
-}
-.beta-banner {
-  border-bottom: 1px solid var(--color-pending-border);
-  background: var(--color-pending-surface);
-  color: var(--color-pending);
 }
 
 /* A note worth reading: a panel of its own, the icon on the first line
@@ -1425,8 +1407,7 @@ main:has(> .sheet:last-child) + footer {
   color: var(--color-pending);
 }
 /* A link in amber text: underlined in the amber of the border, solid
-   on hover. In the banner it is the one target of the line, 44px tall,
-   which sets the height of the banner. */
+   on hover. */
 .beta-link {
   color: inherit;
   font-weight: 500;
@@ -1437,13 +1418,6 @@ main:has(> .sheet:last-child) + footer {
 }
 .beta-link:hover {
   text-decoration-color: currentColor;
-}
-.beta-banner .beta-link {
-  display: inline-flex;
-  min-height: 44px;
-  flex-shrink: 0;
-  align-items: center;
-  white-space: nowrap;
 }
 
 /* A code block with its copy button down its right edge, 44px wide
