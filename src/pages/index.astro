@@ -8,7 +8,6 @@ import Shot from "../components/Shot.astro";
 import Viewer from "../components/Viewer.astro";
 import Base from "../layouts/Base.astro";
 import Button from "../components/ui/Button.astro";
-import { codeWords } from "../lib/words";
 import { ownerUrl } from "../lib/github";
 import androidWallet from "../assets/android-wallet.webp";
 import androidWallets from "../assets/android-wallets.webp";
@@ -337,11 +336,11 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
           </Button>
         </div>
       </div>
-      <pre class="terminal"><code><span class="prompt">$</span> <Fragment set:html={codeWords("minisign -Vm SHA256SUMS \\")} />
-<Fragment set:html={codeWords("    -P RWTz3c4gUmglCX5Uvjthigz1ts3TS3ZSdhRNpFgOJRW/Wr4XjGlqTR3O")} />
+      <pre class="terminal" role="group" aria-label="The commands that check a release" data-terminal><code><span class="prompt">$</span> minisign -Vm SHA256SUMS \
+    -P <span class="key">RWTz3c4gUmglCX5Uvjthigz1ts3TS3ZSdhRNpFgOJRW/Wr4XjGlqTR3O</span>
 <span class="out">Signature and comment signature verified</span>
 <span class="out">Trusted comment: Gerfaut {tag}</span>
-<span class="prompt">$</span> <Fragment set:html={codeWords("sha256sum --check SHA256SUMS --ignore-missing")} />
+<span class="prompt">$</span> sha256sum --check SHA256SUMS --ignore-missing
 <span class="out">Gerfaut_{tag.slice(1)}_amd64.AppImage: OK</span></code></pre>
     </div>
   </section>
@@ -414,6 +413,17 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
       turn(section);
       section.querySelector(".run-text")?.scrollIntoView({ block: "center" });
     });
+  }
+
+  // The terminal is a stop of the keyboard only where it scrolls.
+  const terminal = document.querySelector<HTMLElement>("[data-terminal]");
+  if (terminal) {
+    const fit = new ResizeObserver(() => {
+      if (terminal.scrollWidth > terminal.clientWidth) terminal.tabIndex = 0;
+      else terminal.removeAttribute("tabindex");
+    });
+    fit.observe(terminal);
+    fit.observe(terminal.firstElementChild!);
   }
 
   // The download buttons point at the card of the visitor's system on

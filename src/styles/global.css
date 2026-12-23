@@ -1313,8 +1313,9 @@ main:has(> .sheet:last-child) + footer {
 }
 
 /* The terminal card, one step above the shell it sits on: mono text, the
-   prompt in the action colour. A line too long for a phone wraps: nothing
-   to scroll, and the public key shows whole. */
+   prompt in the action colour. A line too long for a phone scrolls inside
+   the card, so that the public key is never cut in two, and it is
+   selected whole. */
 .terminal {
   margin: 0;
   padding: 20px 24px;
@@ -1326,13 +1327,20 @@ main:has(> .sheet:last-child) + footer {
   font-size: 0.8125rem;
   line-height: 1.8;
   font-variant-numeric: tabular-nums;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  white-space: pre;
+  overflow-x: auto;
 }
 @media (max-width: 639px) {
   .terminal {
     padding: 16px;
   }
+}
+.terminal code {
+  display: block;
+  width: max-content;
+}
+.terminal .key {
+  user-select: all;
 }
 .terminal .prompt {
   color: var(--color-primary);
