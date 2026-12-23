@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import { phoneWidths } from "../lib/phone";
 
 /** A picture of the mobile app in the frame of a phone, 748 by 1628
     pixels, cut along the frame. `sizes` says how wide the page shows it. */
@@ -18,7 +19,7 @@ const { src, alt, sizes, loading = "lazy", class: className } = Astro.props;
 <Image
   src={src}
   alt={alt}
-  widths={[224, 336, 448, 748]}
+  widths={phoneWidths}
   sizes={sizes}
   loading={loading}
   class:list={["phone", className]}

@@ -40,7 +40,7 @@ import Icon from "./Icon.astro";
       link.addEventListener("click", (event) => {
         // A click that asks for a new tab keeps it.
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        const shown = link.querySelector("img");
+        const shown = link.parentElement?.querySelector("img");
         if (!shown) return;
         event.preventDefault();
         const picture = document.createElement("img");

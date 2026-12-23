@@ -1,6 +1,6 @@
 ---
 import { readFileSync } from "node:fs";
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import Feature from "../components/Feature.astro";
 import Icon from "../components/Icon.astro";
 import Phone from "../components/Phone.astro";
@@ -9,6 +9,7 @@ import Viewer from "../components/Viewer.astro";
 import Base from "../layouts/Base.astro";
 import Button from "../components/ui/Button.astro";
 import { ownerUrl } from "../lib/github";
+import { phoneWidths } from "../lib/phone";
 import androidWallet from "../assets/android-wallet.webp";
 import androidWallets from "../assets/android-wallets.webp";
 import backup from "../assets/backup.webp";
@@ -53,6 +54,14 @@ const sourceFacts = [
   "Every release ships a SHA256SUMS file signed with minisign",
 ] as const;
 
+// The window of the hero in full, for the screens that show it smaller.
+const heroFull = await getImage({ src: hero, width: hero.width, quality: 90 });
+
+// On a small screen the phone of the hero is the first picture of the
+// page: fetched at once there, and only there.
+const heroPhoneSizes = "(min-width: 768px) 224px, 288px";
+const heroPhone = await getImage({ src: androidWallet, widths: phoneWidths, sizes: heroPhoneSizes });
+
 // The terminal shows the latest desktop release, the one the apps read.
 const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json", "utf8")) as {
   tag_name: string;
@@ -63,6 +72,14 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
   title="Gerfaut · The ultimate Bitcoin watch-only wallet"
   description="Gerfaut is a Bitcoin watch-only wallet for Android, Linux, macOS and Windows. It follows every wallet you own from its descriptor or public key, with no private keys."
 >
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    media="(max-width: 767px)"
+    imagesrcset={heroPhone.srcSet.attribute}
+    imagesizes={heroPhoneSizes}
+  />
   <section class="dark-island pt-10 pb-12 md:pt-16 md:pb-20">
     <div class="site-container">
       <div class="text-center">
@@ -90,21 +107,27 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
         </p>
       </div>
       <div class="stage mt-10 md:mt-12">
-        <figure class="rise rise-5 shot">
-          <Image
-            src={hero}
-            alt="The Gerfaut desktop app on a wallet named Cold storage: a total balance of 0.676 BTC, a balance history chart, the watch status and the latest received transactions"
-            widths={[800, 1150, 1600, 2300]}
-            sizes="(min-width: 1248px) 1150px, calc(100vw - 34px)"
-            quality={90}
-            loading="eager"
-            fetchpriority="high"
-          />
-        </figure>
+        <div class="stage-window rise rise-5">
+          <figure class="shot">
+            <Image
+              src={hero}
+              alt="The Gerfaut desktop app on a wallet named Cold storage: a total balance of 0.676 BTC, a balance history chart, the watch status and the latest received transactions"
+              widths={[800, 1150, 1600, 2300]}
+              sizes="(min-width: 1248px) 1150px, calc(100vw - 34px)"
+              quality={90}
+              loading="eager"
+              fetchpriority="high"
+            />
+          </figure>
+          <a href={heroFull.src} class="stage-open shot-open" data-shot="0.21">
+            <span class="sr-only">Enlarge the picture of the desktop app</span>
+          </a>
+          <span class="stage-zoom shot-zoom"><Icon name="maximize-2" size={16} /></span>
+        </div>
         <Phone
           src={androidWallet}
           alt="The same wallet in the mobile app, in the dark theme: the balance, then the list of transactions"
-          sizes="(min-width: 768px) 224px, 184px"
+          sizes={heroPhoneSizes}
           class="stage-phone rise rise-6"
         />
       </div>

@@ -755,36 +755,53 @@ main:has(> .sheet:last-child) + footer {
   box-shadow: 0 0 0 1px var(--color-border);
 }
 
-/* The stage of the home page: the desktop window in full width, and the
-   phone in front of it. The phone stands under the window up to 1024px,
-   in the middle on a phone and on the right above; it leaves the window
-   alone while the margins are too narrow to hold it, and from 1360px it
-   sits astride its right edge, most of it in the margin. */
+/* The stage of the home page: the desktop window, and the phone. On a
+   small screen the words of the window are too small to read: the phone
+   comes first, wide enough for its own, and the window, whole and in
+   front of its foot, opens in full. The phone is cut on a line of its
+   list, 723 units down for the 748 of its width. From 768px the window stands alone, and from 1360px the phone sits
+   astride its right edge, most of it in the margin. */
 .stage {
   position: relative;
-  padding-bottom: 312px;
+}
+.stage-window {
+  position: relative;
+}
+.stage-open {
+  position: absolute;
+  inset: 0;
 }
 .stage-phone {
   position: absolute;
-  bottom: 0;
-  left: calc(50% - 92px);
-  width: 184px;
 }
-@media (min-width: 768px) {
+@media (max-width: 767px) {
   .stage {
-    padding-bottom: 120px;
+    --phone: min(288px, 100vw - 88px);
+    padding-top: calc(var(--phone) * 723 / 748);
+  }
+  .stage-window {
+    z-index: 1;
+    animation-delay: 400ms;
   }
   .stage-phone {
-    right: 40px;
-    left: auto;
-    width: 224px;
+    top: 0;
+    animation-delay: 240ms;
+    left: calc(50% - var(--phone) / 2);
+    width: var(--phone);
+    height: calc(var(--phone) * 800 / 748);
+    border-radius: calc(var(--phone) * 58 / 748) calc(var(--phone) * 58 / 748) 0 0;
+    object-fit: cover;
+    object-position: top;
+  }
+}
+@media (min-width: 768px) {
+  .stage-phone {
+    display: none;
   }
 }
 @media (min-width: 1024px) {
-  .stage {
-    padding-bottom: 0;
-  }
-  .stage-phone {
+  .stage-open,
+  .stage-zoom {
     display: none;
   }
 }
