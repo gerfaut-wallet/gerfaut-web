@@ -9,9 +9,9 @@ import Icon from "./Icon.astro";
 const contact = "https://gerfaut-wallet.com/docs/help/contact#report-a-bug-or-suggest-a-change";
 ---
 
-<div class="beta-banner" data-beta-banner>
+<aside class="beta-banner dark-island" aria-label="Public beta" data-beta-banner>
   <p class="site-container flex items-center justify-center gap-x-2 text-sm">
-    <Icon name="info" size={16} class="shrink-0" />
+    <Icon name="info" size={16} class="shrink-0 max-[359px]:hidden" />
     <span class="lg:hidden">Gerfaut is in public beta.</span>
     <span class="hidden lg:inline">
       Gerfaut is in public beta. It cannot move your bitcoin, but it is new:
@@ -19,4 +19,4 @@ const contact = "https://gerfaut-wallet.com/docs/help/contact#report-a-bug-or-su
     </span>
     <a href={contact} class="beta-link">Report a problem</a>
   </p>
-</div>
+</aside>

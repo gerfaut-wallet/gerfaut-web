@@ -9,9 +9,14 @@ interface Props {
   description: string;
   /** Keeps the page out of search results. */
   noindex?: boolean;
+  /** The page has no download button of its own: the header shows one. */
+  headerDownload?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+/** The shell every page shares: the header, the footer and the top of the
+    page sit on the polar night base, and each page lays its own sheet
+    (`.sheet`) between them. */
+const { title, description, noindex = false, headerDownload = false } = Astro.props;
 // The address as the links write it: no index, no .html, no final slash.
 const canonical = new URL(
   Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, "") || "/",
@@ -37,7 +42,7 @@ const ogImageAlt =
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <meta name="theme-color" content="#F4F7F9" />
+    <meta name="theme-color" content="#0B0F14" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Gerfaut" />
@@ -75,8 +80,8 @@ const ogImageAlt =
       >Skip to content</a
     >
     <BetaBanner />
-    <Header />
-    <main id="main" class="flex-1">
+    <Header filled={headerDownload} />
+    <main id="main" class="flex flex-1 flex-col">
       <slot />
     </main>
     <Footer />

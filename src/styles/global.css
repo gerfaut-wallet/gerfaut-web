@@ -1,5 +1,8 @@
-/* Toundra design tokens. The site is light only; .dark-island paints a
-   block at the night end of the ramp (the terminal card). */
+/* Toundra design tokens. The site has the build of the desktop app: a
+   polar night shell that never changes, which carries the header, the
+   top of each page and the footer, and a light sheet laid on it, which
+   carries everything one reads. There is no other theme: the sheet uses
+   the light tokens, .dark-island the night end of the ramp. */
 
 @import "tailwindcss";
 
@@ -40,6 +43,8 @@
   --color-primary: #0e7490;
   --color-primary-hover: #0a5d75;
   --color-on-primary: #ffffff;
+  /* The base of the desktop app, the same in both themes. */
+  --color-shell: #0b0f14;
   /* Amber: what is worth reading, with nothing at risk (the beta). */
   --color-pending: #745400;
   --color-pending-surface: #fdf0cf;
@@ -49,6 +54,8 @@
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-ui: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-data: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  /* What the browser reset gives to <code> and <pre>. */
+  --default-mono-font-family: var(--font-data);
 
   /* Type scale */
   --text-hero: 3.5rem;
@@ -84,25 +91,41 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
+  /* The sheet, and nothing else: the one radius over 12px. */
+  --radius-canvas: 16px;
 
   --shadow-overlay: 0 8px 24px rgba(13, 19, 23, 0.14);
 
   --ease-out-toundra: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* A self-contained dark island on the light page: the terminal card
-   sits at the night end of the ramp. */
-.dark-island {
-  --color-background: #0b0f14;
-  --color-surface: #161e27;
-  --color-sunken: #1f2933;
-  --color-border: #2a3440;
-  --color-text: #e6ecf2;
-  --color-muted: #8a98a6;
-  --color-primary: #7dd3e8;
-  --color-primary-hover: #a5e1f0;
-  --color-on-primary: #06232b;
-  color-scheme: dark;
+/* Motion: an answer to the pointer, a change in place, the arrival of a
+   surface. Nothing on the site lasts longer. */
+:root {
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --motion-slow: 250ms;
+}
+
+/* The night end of the ramp: whatever sits on the shell, and a dark panel
+   on the sheet. Amber on it needs no tint, the text alone stands out. */
+@layer base {
+  .dark-island {
+    --color-background: #0b0f14;
+    --color-surface: #161e27;
+    --color-sunken: #1f2933;
+    --color-border: #2a3440;
+    --color-text: #e6ecf2;
+    --color-muted: #8a98a6;
+    --color-primary: #7dd3e8;
+    --color-primary-hover: #a5e1f0;
+    --color-on-primary: #06232b;
+    --color-pending: #c1983a;
+    --color-pending-surface: #161e27;
+    --color-pending-border: color-mix(in srgb, var(--color-pending) 25%, transparent);
+    color: var(--color-text);
+    color-scheme: dark;
+  }
 }
 
 /* --- base --- */
@@ -116,6 +139,9 @@
 
 html {
   scroll-behavior: smooth;
+  /* Room for the sticky header above the target of a link. */
+  scroll-padding-top: 88px;
+  background: var(--color-shell);
 }
 
 body {
@@ -124,8 +150,9 @@ body {
   font-size: 1rem;
   line-height: 1.55;
   color: var(--color-text);
-  background: var(--color-background);
+  background: var(--color-shell);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
   text-rendering: optimizeLegibility;
 }
 
@@ -143,7 +170,8 @@ body {
     text-wrap: balance;
   }
 
-  p {
+  p,
+  li {
     text-wrap: pretty;
   }
 }
@@ -187,6 +215,7 @@ body {
   *,
   *::before,
   *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -212,8 +241,32 @@ body {
   }
 }
 
-/* Marketing rhythm: two paddings of 40px meet across a hairline on
-   phones, two of 56px on desktop, so sections sit 80 to 112px apart. */
+/* The sheet: the light surface that carries the page, laid on the shell
+   with the 8px margin and the 16px corners of the app. On a phone it runs
+   from edge to edge. Its container gives back the margin, so that the
+   sheet, the header and the footer share one left edge. */
+.sheet {
+  border-radius: var(--radius-canvas);
+  background: var(--color-background);
+}
+@media (min-width: 768px) {
+  .sheet {
+    margin-inline: 8px;
+  }
+  .sheet .site-container {
+    max-width: 1184px;
+    padding-inline: 16px;
+  }
+}
+
+/* A page that ends on the sheet: its corners part it from the footer, with
+   no hairline under them. */
+main:has(> .sheet:last-child) + footer {
+  border-top-color: transparent;
+}
+
+/* Marketing rhythm: two paddings of 40px meet on phones, two of 56px on
+   desktop, so sections sit 80 to 112px apart. */
 .section {
   padding-block: 40px;
 }
@@ -244,6 +297,21 @@ body {
   }
 }
 
+/* The title of a page, on the shell: the hero size of the scale from
+   1024px, and below it as large as the longest line allows. */
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 9.6vw, 3rem);
+  font-weight: var(--text-hero--font-weight);
+  line-height: var(--text-hero--line-height);
+  letter-spacing: var(--text-hero--letter-spacing);
+}
+@media (min-width: 1024px) {
+  .hero-title {
+    font-size: var(--text-hero);
+  }
+}
+
 /* The dot between two short facts on one line, with the same room on
    both sides: the font's own space is too thin to set it apart. */
 .sep {
@@ -251,7 +319,7 @@ body {
 }
 
 .rise {
-  animation: rise 250ms var(--ease-out-toundra) both;
+  animation: rise var(--motion-slow) var(--ease-out-toundra) both;
 }
 .rise-2 {
   animation-delay: 60ms;
@@ -264,6 +332,9 @@ body {
 }
 .rise-5 {
   animation-delay: 240ms;
+}
+.rise-6 {
+  animation-delay: 400ms;
 }
 }
 
@@ -291,9 +362,16 @@ body {
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 150ms var(--ease-out-toundra),
-    color 150ms var(--ease-out-toundra),
-    transform 100ms var(--ease-out-toundra);
+    background-color var(--motion-fast) var(--ease-out-toundra),
+    color var(--motion-fast) var(--ease-out-toundra),
+    transform var(--motion-fast) var(--ease-out-toundra);
+}
+/* The ink of the label sits in the middle of the button, not the line
+   box around it. */
+@supports (text-box: trim-both cap alphabetic) {
+  .btn > span {
+    text-box: trim-both cap alphabetic;
+  }
 }
 .btn:active {
   transform: scale(0.96);
@@ -356,8 +434,9 @@ body {
   color: var(--color-muted);
   text-decoration: none;
   transition:
-    background-color 150ms var(--ease-out-toundra),
-    color 150ms var(--ease-out-toundra);
+    background-color var(--motion-base) var(--ease-out-toundra),
+    color var(--motion-base) var(--ease-out-toundra),
+    transform var(--motion-fast) var(--ease-out-toundra);
 }
 @media (hover: hover) {
   .nav-item:hover {
@@ -370,6 +449,21 @@ body {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 6px;
+}
+/* Download turns into the button of the page wherever no other download
+   button is in view. Same box, so nothing moves around it. */
+.nav-item[data-filled] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.nav-item[data-filled]:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) {
+  .nav-item[data-filled]:hover {
+    background: var(--color-primary-hover);
+    color: var(--color-on-primary);
+  }
 }
 
 /* The phone menu: a 44px button, and a panel that drops under the
@@ -385,7 +479,7 @@ body {
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-text);
-  transition: background-color 150ms var(--ease-out-toundra);
+  transition: background-color var(--motion-fast) var(--ease-out-toundra);
 }
 @media (hover: hover) {
   .menu-button:hover {
@@ -409,14 +503,23 @@ body {
   inset-inline: 0;
   top: 100%;
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-background);
+  background: var(--color-surface);
   /* A menu is a detached surface: the overlay shadow, cut at the top
      edge so that none of it falls back on the header. */
-  box-shadow: var(--shadow-overlay);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
   clip-path: inset(0 0 -32px 0);
+  transition:
+    opacity var(--motion-fast) var(--ease-out-toundra),
+    display var(--motion-fast) allow-discrete;
 }
 .menu-panel[hidden] {
   display: none;
+  opacity: 0;
+}
+@starting-style {
+  .menu-panel:not([hidden]) {
+    opacity: 0;
+  }
 }
 .menu-panel a {
   display: flex;
@@ -449,7 +552,7 @@ body {
   color: var(--color-muted);
   text-decoration: none;
   cursor: pointer;
-  transition: color 150ms var(--ease-out-toundra);
+  transition: color var(--motion-fast) var(--ease-out-toundra);
 }
 @media (hover: hover) {
   .link-quiet:hover {
@@ -461,13 +564,14 @@ body {
 .link {
   color: var(--color-primary);
   text-decoration: underline;
-  text-decoration-color: var(--color-border);
+  text-decoration-color: color-mix(in srgb, var(--color-primary) 45%, transparent);
   text-underline-offset: 2px;
-  transition: color 150ms var(--ease-out-toundra);
+  transition: color var(--motion-fast) var(--ease-out-toundra);
 }
 @media (hover: hover) {
   .link:hover {
     color: var(--color-primary-hover);
+    text-decoration-color: currentColor;
   }
 }
 
@@ -498,6 +602,587 @@ body {
   display: block;
   width: 100%;
   height: auto;
+}
+
+/* A picture that opens in full: the whole frame is the link, and the sign
+   of it sits astride the corner, clear of what the picture says. */
+.shot-figure {
+  position: relative;
+  margin: 0;
+}
+.shot-open {
+  display: block;
+  cursor: zoom-in;
+}
+.shot-open:focus-visible {
+  border-radius: var(--radius-lg);
+}
+.shot-zoom {
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  pointer-events: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out-toundra),
+    color var(--motion-fast) var(--ease-out-toundra);
+}
+@media (hover: hover) {
+  .shot-open:hover + .shot-zoom {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+}
+
+/* The picture in full, at the size of the app: whole on a wide screen, and
+   elsewhere about as tall as the screen, to be moved from side to side. */
+.viewer {
+  width: fit-content;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--motion-base) var(--ease-out-toundra),
+    transform var(--motion-base) var(--ease-out-toundra),
+    overlay var(--motion-base) allow-discrete,
+    display var(--motion-base) allow-discrete;
+}
+.viewer[open] {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--motion-slow);
+}
+.viewer::backdrop {
+  background: rgba(11, 15, 20, 0);
+  transition:
+    background-color var(--motion-base) var(--ease-out-toundra),
+    overlay var(--motion-base) allow-discrete,
+    display var(--motion-base) allow-discrete;
+}
+.viewer[open]::backdrop {
+  background: rgb(11, 15, 20);
+}
+@starting-style {
+  .viewer[open] {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  .viewer[open]::backdrop {
+    background: rgba(11, 15, 20, 0);
+  }
+}
+.viewer-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px;
+}
+.viewer-bar .menu-button {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+@media (hover: hover) {
+  .viewer-bar .menu-button:hover {
+    background: var(--color-sunken);
+  }
+}
+.viewer-pan {
+  max-height: calc(100dvh - 104px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.viewer-pan img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: min(720px, 100dvh - 104px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+/* On a tablet or a phone held sideways, where the page already shows the
+   picture wide, it is moved up and down too. */
+@media (min-width: 640px) {
+  .viewer-pan img {
+    height: 720px;
+  }
+}
+@media (min-width: 1024px) and (min-height: 560px) {
+  .viewer-pan {
+    max-height: none;
+  }
+  .viewer-pan img {
+    height: auto;
+    width: min(1152px, 100vw - 48px, (100dvh - 80px) * 1.597);
+  }
+}
+
+/* Which part of the picture the screen shows, while it is wider than the
+   screen. */
+.viewer-track {
+  height: 3px;
+  margin: 16px 16px 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-sunken);
+}
+.viewer-track > span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-primary);
+}
+
+/* A phone, drawn with its own frame: a hairline sets it off a panel of
+   nearly the same tone. The corners are those of the frame, 58 of the 748
+   units of its width. */
+.phone {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7.75% / 3.56%;
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+/* The stage of the home page: the desktop window in full width, and the
+   phone in front of it. The phone stands under the window up to 1024px,
+   in the middle on a phone and on the right above; it leaves the window
+   alone while the margins are too narrow to hold it, and from 1360px it
+   sits astride its right edge, most of it in the margin. */
+.stage {
+  position: relative;
+  padding-bottom: 312px;
+}
+.stage-phone {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 92px);
+  width: 184px;
+}
+@media (min-width: 768px) {
+  .stage {
+    padding-bottom: 120px;
+  }
+  .stage-phone {
+    right: 40px;
+    left: auto;
+    width: 224px;
+  }
+}
+@media (min-width: 1024px) {
+  .stage {
+    padding-bottom: 0;
+  }
+  .stage-phone {
+    display: none;
+  }
+}
+@media (min-width: 1360px) {
+  .stage-phone {
+    top: 56px;
+    bottom: auto;
+    /* 20px short of the edge of the screen, and 56px over the window: the
+       scale of its chart starts 8px further in. */
+    --margin: min(168px, (100vw - 1200px) / 2 + 4px);
+    right: calc(-1 * var(--margin));
+    display: block;
+    width: calc(var(--margin) + 56px);
+  }
+}
+
+/* A feature beside its phones: the words first in the page and on a
+   phone, the picture on the left from 1024px. */
+.feature-split {
+  display: grid;
+  gap: 32px;
+}
+@media (min-width: 1024px) {
+  .feature-split {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    column-gap: 64px;
+  }
+  .feature-split > .phone-panel {
+    order: -1;
+  }
+}
+@media (min-width: 1280px) {
+  .feature-split {
+    grid-template-columns: 642px minmax(0, 1fr);
+  }
+}
+
+/* Words, and beside them from 1024px what they talk about: a terminal,
+   the commands to run. */
+.beside {
+  display: grid;
+  gap: 40px;
+}
+@media (min-width: 1024px) {
+  .beside {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: 64px;
+  }
+}
+@media (min-width: 1280px) {
+  .beside {
+    grid-template-columns: minmax(0, 1fr) 642px;
+  }
+}
+
+/* A long page and its contents: the list stays in view beside the text
+   from 1024px, and leaves the page to the text below it. */
+.contents-list {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .with-contents {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 680px minmax(0, 1fr);
+  }
+  .contents-list {
+    position: sticky;
+    top: 96px;
+    display: block;
+    align-self: start;
+    max-width: 216px;
+    margin-left: -12px;
+  }
+}
+.contents-link {
+  display: block;
+  padding: 6px 12px;
+  border-radius: var(--radius-md);
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-muted);
+  text-decoration: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out-toundra),
+    color var(--motion-fast) var(--ease-out-toundra);
+}
+@media (hover: hover) {
+  .contents-link:hover {
+    background: var(--color-sunken);
+    color: var(--color-text);
+  }
+}
+/* The part being read, marked as the app marks its current page. */
+.contents-link[aria-current] {
+  position: relative;
+  font-weight: 500;
+  color: var(--color-text);
+}
+.contents-link[aria-current]::before {
+  position: absolute;
+  inset-block: 6px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  content: "";
+}
+
+/* The falcon behind the words of the 404 page. */
+.not-found-mark {
+  position: absolute;
+  inset: 0;
+  width: min(720px, 100%);
+  height: auto;
+  margin: auto;
+  color: var(--color-surface);
+}
+
+/* The panel two phones stand on: sunken on the sheet, or the shell. */
+.phone-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 252px));
+  justify-content: center;
+  align-items: start;
+  gap: 16px;
+  padding: 32px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-sunken);
+}
+.phone-panel.dark-island {
+  background: var(--color-background);
+}
+/* Two themes on the two surfaces of the desktop app: the light phone on
+   the shell, the dark one on the sheet. */
+.phone-panel-split {
+  position: relative;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  gap: 0;
+  padding-right: 8px;
+  padding-left: 0;
+  border-color: var(--color-shell);
+  background: var(--color-shell);
+}
+.phone-panel-split::before {
+  position: absolute;
+  inset: 8px 8px 8px calc(50% - 4px);
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+  content: "";
+}
+.phone-panel-split > .phone {
+  position: relative;
+  width: min(252px, 100% - 24px);
+}
+.phone-panel > :last-child {
+  margin-top: 40px;
+}
+@media (min-width: 640px) {
+  .phone-panel:not(.phone-panel-split) {
+    gap: 24px;
+    padding-inline: 32px;
+  }
+  .phone-panel {
+    padding-block: 48px;
+  }
+  .phone-panel > :last-child {
+    margin-top: 64px;
+  }
+}
+
+/* A run of features that all show the desktop window: the words, then the
+   picture, one feature after the other. */
+.run,
+.run > section {
+  display: grid;
+  gap: 32px;
+}
+.run {
+  row-gap: 80px;
+}
+@media (min-width: 1024px) {
+  .run > section {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    column-gap: 64px;
+  }
+}
+@media (min-width: 1280px) {
+  .run > section {
+    grid-template-columns: minmax(0, 1fr) 642px;
+  }
+}
+
+/* The title being read carries the mark of the current page of the app. */
+.run .section-title {
+  position: relative;
+}
+.run .section-title::before {
+  position: absolute;
+  top: 0.12em;
+  bottom: 0.08em;
+  left: -14px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  content: "";
+  opacity: 0;
+  transition: opacity var(--motion-slow) var(--ease-out-toundra);
+}
+@media (scripting: enabled) {
+  .run > [data-on] .section-title::before {
+    opacity: 1;
+  }
+}
+
+/* In one column, the picture comes right after the line that announces it,
+   and the facts under the picture. The page keeps them in the order they
+   are read in. */
+@media (max-width: 1023px) {
+  .feature-split,
+  .run > section {
+    gap: 0;
+  }
+  .feature {
+    display: contents;
+  }
+  .feature > * {
+    max-width: 32rem;
+  }
+  .feature > .fact-list {
+    order: 1;
+    margin-top: 32px;
+  }
+  .feature ~ :is(.phone-panel, .run-shot) {
+    margin-top: 28px;
+  }
+  /* The mark stands in the margin of the page. */
+  .run .section-title::before {
+    left: -11px;
+  }
+}
+
+/* On a wide screen, one window for the whole run, as in the app: it keeps
+   its place in the middle of the screen and turns to the page of the
+   feature being read, while the words scroll beside it as usual. The
+   pictures are stacked in one sticky place and the script of the page says
+   which one shows. The words of the others wait in the muted colour. */
+@media (min-width: 1024px) and (min-height: 560px) and (scripting: enabled) {
+  .run {
+    --window: min(402px, (100vw - 64px) * 0.36);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0 64px;
+  }
+  .run-2 {
+    grid-template-rows: repeat(2, auto);
+  }
+  .run-3 {
+    grid-template-rows: repeat(3, auto);
+  }
+  .run > section {
+    display: contents;
+  }
+  .run .run-text {
+    display: flex;
+    min-height: var(--window);
+    flex-direction: column;
+    grid-column: 1;
+    justify-content: center;
+    margin-bottom: 128px;
+  }
+  /* A title and one line leave enough air of their own. */
+  .run .run-text:not(:has(.fact-list)) {
+    margin-bottom: 0;
+  }
+  .run > section:last-child .run-text {
+    margin-bottom: 0;
+  }
+  .run .run-shot {
+    position: sticky;
+    top: calc(64px + (100dvh - 64px - var(--window)) / 2);
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: start;
+    opacity: 0;
+    pointer-events: none;
+    /* The page before stays until the new one covers it. */
+    transition: opacity 0s linear var(--motion-slow);
+  }
+  .run > [data-on] .run-shot {
+    z-index: 1;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity var(--motion-slow) var(--ease-out-toundra);
+  }
+  .run .section-title {
+    /* A link to a feature stops with its title beside the window. */
+    scroll-margin-top: calc((100dvh - 64px - var(--window)) / 2 - 24px);
+    transition: color var(--motion-slow) var(--ease-out-toundra);
+  }
+  .run .fact-list {
+    transition: color var(--motion-slow) var(--ease-out-toundra);
+  }
+  .run > section:not([data-on]) :is(.section-title, .fact-list) {
+    color: var(--color-muted);
+  }
+}
+@media (min-width: 1280px) and (min-height: 560px) and (scripting: enabled) {
+  .run {
+    grid-template-columns: minmax(0, 1fr) 642px;
+  }
+}
+
+/* Wallets as the app lists them, the first one marked the way the app
+   marks the one it shows. */
+.wallet-list {
+  width: min(400px, 100%);
+  padding: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-body-sm);
+  text-align: left;
+  list-style: none;
+}
+.wallet-list > li {
+  position: relative;
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+}
+.wallet-list > li > svg {
+  color: var(--color-muted);
+}
+.wallet-list > li:first-child {
+  background: var(--color-surface);
+}
+.wallet-list > li:first-child > svg {
+  color: var(--color-primary);
+}
+.wallet-list > li:first-child::before {
+  position: absolute;
+  inset-block: 10px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  content: "";
+}
+
+/* A policy, and the sentence the app reads in it: the code on the sunken
+   surface, the words under it. */
+.reading {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.reading > p {
+  padding: 12px 16px;
+}
+.reading > .font-data {
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-sunken);
+  color: var(--color-muted);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  overflow-wrap: anywhere;
+}
+
+/* A register: one entry under the other in one frame, each with its name
+   on the sunken surface and its words under it. */
+.register {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.register dt {
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-sunken);
+  font-weight: 500;
+}
+.register dd {
+  padding: 14px 16px 18px;
+}
+.register > div + div {
+  border-top: 1px solid var(--color-border);
+}
+@media (min-width: 640px) {
+  .register :is(dt, dd) {
+    padding-inline: 24px;
+  }
 }
 
 /* The padding of a tile, shared with the facts set under the row. */
@@ -533,17 +1218,37 @@ body {
 .tile-row > li {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: var(--tile-padding);
+  padding-bottom: var(--tile-padding);
   background: var(--color-surface);
 }
+/* What the format looks like, a few characters of it: the code on the
+   sunken surface, the words under it. */
+.tile-specimen {
+  margin-bottom: 16px;
+  padding: 12px var(--tile-padding);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-sunken);
+  color: var(--color-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .tile-specimen {
+    font-size: var(--text-label);
+  }
+}
 .tile-name {
+  padding-inline: var(--tile-padding);
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--text-h2);
   font-weight: 600;
   line-height: 1.3;
 }
 .tile-note {
+  margin-top: 4px;
+  padding-inline: var(--tile-padding);
   font-size: var(--text-body-sm);
   line-height: var(--text-body-sm--line-height);
   color: var(--color-muted);
@@ -602,16 +1307,20 @@ body {
   margin-top: 4px;
   color: var(--color-primary);
 }
+/* What is never done is crossed out, and calls for no attention. */
+.fact-list .fact-never {
+  color: var(--color-muted);
+}
 
-/* The terminal card: a dark island on the light page, mono text, the
-   prompt in the island's action colour. A line too long for a phone
-   wraps: nothing to scroll, and the public key shows whole. */
+/* The terminal card, one step above the shell it sits on: mono text, the
+   prompt in the action colour. A line too long for a phone wraps: nothing
+   to scroll, and the public key shows whole. */
 .terminal {
   margin: 0;
   padding: 20px 24px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-background);
+  background: var(--color-surface);
   color: var(--color-text);
   font-family: var(--font-data);
   font-size: 0.8125rem;
@@ -655,9 +1364,9 @@ body {
 
 /* The public beta, while the version starts with 0: the banner over
    every page, the pill next to the wordmark and the note (an alert)
-   above the download cards. Amber, the tone of what is worth reading, never the
-   red of a risk: a tinted surface, the amber text, and a border of that
-   text at 25%. */
+   above the download cards. Amber, the tone of what is worth reading, never
+   the red of a risk: amber text, a border of that text at 25%, and a
+   surface tinted on the sheet, one step above the shell elsewhere. */
 .pill-beta {
   background: var(--color-pending-surface);
   color: var(--color-pending);
@@ -699,7 +1408,7 @@ body {
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--color-pending) 45%, transparent);
   text-underline-offset: 2px;
-  transition: text-decoration-color 150ms var(--ease-out-toundra);
+  transition: text-decoration-color var(--motion-fast) var(--ease-out-toundra);
 }
 .beta-link:hover {
   text-decoration-color: currentColor;
@@ -726,9 +1435,8 @@ body {
   position: absolute;
   inset-block: 0;
   right: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-grid;
+  place-items: center;
   width: 44px;
   min-height: 44px;
   border: 0;
@@ -737,8 +1445,8 @@ body {
   color: var(--color-muted);
   cursor: pointer;
   transition:
-    background-color 150ms var(--ease-out-toundra),
-    color 150ms var(--ease-out-toundra);
+    background-color var(--motion-fast) var(--ease-out-toundra),
+    color var(--motion-fast) var(--ease-out-toundra);
 }
 @media (hover: hover) {
   .code-copy-button:hover {
@@ -746,15 +1454,20 @@ body {
     color: var(--color-text);
   }
 }
+/* Both icons share one place and fade into each other. */
+.code-copy-button svg {
+  grid-area: 1 / 1;
+  transition: opacity var(--motion-base) var(--ease-out-toundra);
+}
 .code-copy-button .code-copy-done {
-  display: none;
+  color: var(--color-primary);
+  opacity: 0;
 }
 .code-copy-button[data-done] .code-copy-idle {
-  display: none;
+  opacity: 0;
 }
 .code-copy-button[data-done] .code-copy-done {
-  display: block;
-  color: var(--color-primary);
+  opacity: 1;
 }
 
 /* A disclosure: it shows part of the page, it does nothing, so it has
@@ -774,8 +1487,8 @@ body {
   list-style: none;
   cursor: pointer;
   transition:
-    background-color 150ms var(--ease-out-toundra),
-    color 150ms var(--ease-out-toundra);
+    background-color var(--motion-fast) var(--ease-out-toundra),
+    color var(--motion-fast) var(--ease-out-toundra);
 }
 .disclosure::-webkit-details-marker {
   display: none;
@@ -788,7 +1501,7 @@ body {
 }
 .disclosure svg {
   flex-shrink: 0;
-  transition: transform 150ms var(--ease-out-toundra);
+  transition: transform var(--motion-fast) var(--ease-out-toundra);
 }
 details[open] > .disclosure svg {
   transform: rotate(90deg);
@@ -827,7 +1540,7 @@ details[open] > .disclosure svg {
   color: inherit;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 150ms var(--ease-out-toundra);
+  transition: background-color var(--motion-fast) var(--ease-out-toundra);
 }
 @media (hover: hover) {
   .file-row:hover {
@@ -837,6 +1550,163 @@ details[open] > .disclosure svg {
 .file-row svg {
   flex-shrink: 0;
   color: var(--color-primary);
+}
+.file-row:active {
+  background: var(--color-border);
+}
+/* No file to list, and where to go instead: the place of a row. */
+.file-none {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+}
+/* What a file is for, and its weight. */
+.file-hint {
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-muted);
+}
+/* On the card of the visitor's system, the file to take is the button. */
+.card-current [data-state="list"] > li:first-child > .file-row {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+.card-current [data-state="list"] > li:first-child > .file-row :is(svg, .file-hint) {
+  color: inherit;
+}
+@media (hover: hover) {
+  .card-current [data-state="list"] > li:first-child > .file-row:hover {
+    background: var(--color-primary-hover);
+  }
+}
+
+/* The button of the download page and what it says of the file: the room
+   is held from the start, whatever the system turns out to be. */
+@media (scripting: enabled) {
+  .take {
+    min-height: 218px;
+  }
+}
+@media (min-width: 640px) and (scripting: enabled) {
+  .take {
+    min-height: 239px;
+  }
+}
+/* The systems to choose from, when the page cannot tell. */
+.system-row {
+  display: grid;
+  width: min(480px, 100%);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  padding: 0;
+  margin: 12px auto 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-border);
+  list-style: none;
+}
+.system-row a {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color var(--motion-fast) var(--ease-out-toundra);
+}
+.system-row a:focus-visible {
+  outline-offset: -3px;
+}
+.system-row svg {
+  color: var(--color-primary);
+}
+@media (hover: hover) {
+  .system-row a:hover {
+    background: var(--color-sunken);
+  }
+}
+.take-file {
+  width: min(480px, 100%);
+  margin-top: 20px;
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  text-align: left;
+}
+.take-file > .take-name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-height: calc(var(--text-data) * var(--text-data--line-height) + 17px);
+  padding-block: 8px;
+  color: var(--color-text);
+}
+.take-file > .take-name[hidden] {
+  display: none;
+}
+@media (max-width: 639px) {
+  .take-file > p {
+    padding-inline: 12px;
+  }
+  .take-file > .take-name {
+    font-size: var(--text-label);
+  }
+}
+
+/* A platform of the download page: the system on the left, its files on
+   the right from 1024px, and one under the other below. */
+.platform {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  padding: 16px;
+}
+.platform-note {
+  font-size: var(--text-body-sm);
+  line-height: var(--text-body-sm--line-height);
+  color: var(--color-muted);
+}
+@media (min-width: 640px) {
+  .platform {
+    padding: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .platform {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 64px;
+  }
+  .platform-files {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+@media (min-width: 1280px) {
+  .platform {
+    grid-template-columns: minmax(0, 1fr) 616px;
+  }
+}
+
+/* The place of a file while GitHub answers: the size of its row. */
+.file-wait {
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-sunken);
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
+}
+@media (min-width: 640px) {
+  .file-wait {
+    min-height: 64px;
+  }
 }
 
 /* The right end of a card head (badges, a version): a line of its own

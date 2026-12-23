@@ -1,0 +1,68 @@
+---
+import Icon from "./Icon.astro";
+
+/** The place where a picture of the page opens in full, one for all of
+    them. A native dialog: Escape closes it, the focus stays inside while
+    it is open and goes back to the picture it came from. */
+---
+
+<dialog class="viewer dark-island" aria-label="Enlarged picture" data-viewer>
+  <div class="viewer-bar">
+    <button type="button" class="menu-button" aria-label="Close picture" data-viewer-close>
+      <Icon name="x" size={22} />
+    </button>
+  </div>
+  {/* Focusable, so that the arrow keys move a picture wider than the screen. */}
+  <div class="viewer-pan" tabindex="0" role="group" aria-label="Picture" data-viewer-pan></div>
+  <div class="viewer-track" aria-hidden="true" data-viewer-track><span></span></div>
+</dialog>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>("[data-viewer]");
+  const pan = viewer?.querySelector<HTMLElement>("[data-viewer-pan]");
+  const close = viewer?.querySelector<HTMLButtonElement>("[data-viewer-close]");
+
+  // The bar under the picture: as wide as the part on screen, and where
+  // that part is.
+  const track = viewer?.querySelector<HTMLElement>("[data-viewer-track]");
+  const thumb = track?.querySelector<HTMLElement>("span");
+  function follow() {
+    if (!pan || !track || !thumb) return;
+    track.hidden = pan.scrollWidth <= pan.clientWidth;
+    thumb.style.width = `${(pan.clientWidth / pan.scrollWidth) * 100}%`;
+    thumb.style.transform = `translateX(${(pan.scrollLeft / pan.clientWidth) * 100}%)`;
+  }
+
+  // Without <dialog>, the link still opens the file on its own.
+  if (viewer && pan && close && typeof viewer.showModal === "function") {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-shot]")) {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", (event) => {
+        // A click that asks for a new tab keeps it.
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        const shown = link.querySelector("img");
+        if (!shown) return;
+        event.preventDefault();
+        const picture = document.createElement("img");
+        picture.width = Number(shown.getAttribute("width"));
+        picture.height = Number(shown.getAttribute("height"));
+        picture.alt = shown.alt;
+        picture.sizes = "1152px";
+        picture.srcset = shown.srcset;
+        picture.src = link.href;
+        pan.replaceChildren(picture);
+        viewer.showModal();
+        pan.scrollLeft = picture.offsetWidth * Number(link.dataset.shot);
+        follow();
+      });
+    }
+    pan.addEventListener("scroll", follow, { passive: true });
+    window.addEventListener("resize", follow);
+    close.addEventListener("click", () => viewer.close());
+    // A click beside the picture lands on the dialog itself.
+    viewer.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      if (target === viewer || target.classList.contains("viewer-bar")) viewer.close();
+    });
+  }
+</script>

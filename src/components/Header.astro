@@ -6,8 +6,19 @@ import { ownerUrl } from "../lib/github";
 
 /** The header: the mark and the wordmark with the beta pill, Download
     always in reach, and the other entries inline from 768px or behind
-    a menu button on phones. The panel is plain markup toggled by the script below; with
-    no script it stays closed and the entries remain in the footer. */
+    a menu button on phones. It belongs to the shell: dark on every
+    page, it stays while the sheet slides under it, as the sidebar of the
+    app does. The panel is plain markup toggled by the script below; with
+    no script it stays closed and the entries remain in the footer.
+
+    Download is a quiet entry while the page shows a download button of
+    its own, and turns into that button everywhere else: `filled` says so
+    for a page that has none, the script follows the buttons of a page
+    that does. */
+interface Props {
+  filled?: boolean;
+}
+const { filled = false } = Astro.props;
 // The address as the links write it: no index, no .html, no final slash.
 const path = Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, "") || "/";
 const links = [
@@ -16,7 +27,7 @@ const links = [
 ] as const;
 ---
 
-<header class="sticky top-0 z-30 border-b border-border bg-background">
+<header class="dark-island sticky top-0 z-30 border-b border-border bg-background">
   <div class="site-container relative flex h-16 items-center justify-between gap-3">
     <div class="flex min-w-0 items-center gap-2.5">
       <a
@@ -40,6 +51,8 @@ const links = [
         href="/download"
         class="nav-item"
         aria-current={path === "/download" ? "page" : undefined}
+        data-filled={filled ? "" : undefined}
+        data-header-download
       >
         <Icon name="download" size={16} />
         Download
@@ -115,5 +128,25 @@ const links = [
     window.matchMedia("(min-width: 768px)").addEventListener("change", (event) => {
       if (event.matches) set(false);
     });
+  }
+
+  // The download buttons of the page, and the entry of the header that
+  // stands in for them once the last one has left the window.
+  const entry = document.querySelector<HTMLElement>("[data-header-download]");
+  const buttons = document.querySelectorAll("[data-os-download]");
+  if (entry && buttons.length > 0 && "IntersectionObserver" in window) {
+    const inView = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (changes) => {
+        for (const { target, isIntersecting } of changes) {
+          if (isIntersecting) inView.add(target);
+          else inView.delete(target);
+        }
+        entry.toggleAttribute("data-filled", inView.size === 0);
+      },
+      // What the header covers is out of sight.
+      { rootMargin: "-64px 0px 0px" },
+    );
+    for (const button of buttons) observer.observe(button);
   }
 </script>

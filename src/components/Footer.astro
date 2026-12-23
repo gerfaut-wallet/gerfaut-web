@@ -17,9 +17,9 @@ const linkClass =
   "inline-flex min-h-11 items-center px-2.5 text-muted transition-colors duration-150 hover:text-text";
 ---
 
-<footer class="border-t border-border">
+<footer class="dark-island border-t border-border">
   <div
-    class="site-container flex flex-col gap-4 py-8 md:py-10 lg:flex-row lg:items-center lg:justify-between"
+    class="site-container flex flex-col gap-6 py-8 md:py-10 lg:flex-row lg:items-center lg:justify-between"
   >
     <div>
       <p class="flex items-center gap-3 text-sm text-muted">
@@ -50,7 +50,7 @@ const linkClass =
       </p>
     </div>
     <nav aria-label="Footer">
-      <ul class="-mx-2.5 flex flex-wrap text-sm">
+      <ul class="-mx-2.5 grid grid-cols-2 text-sm sm:flex sm:flex-wrap">
         {
           links.map((link) => (
             <li>
