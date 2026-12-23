@@ -21,4 +21,9 @@ The site behind gerfaut-wallet.com: static pages built with Astro and Tailwind, 
 
 ### Changed
 
+- The pages are built like the desktop app: a dark shell holds the header, the title and the footer, and a light sheet holds the content. On a wide screen, the features of the desktop app share one window, which turns to the page you are reading about.
+- The download page offers the file for your system under its title, with its size and what to know before the first launch. The other systems and files are listed below.
+- The screenshots of the desktop features open at full size. On a phone, each one now comes right after the line that announces it.
+- The privacy policy has a table of contents on wide screens, and a box for each request that leaves your device.
+- The site loads fonts cut to the Latin characters it uses, 112 KB instead of 365 KB. The full files keep their addresses.
 - Every GitHub link leads to github.com/gerfaut-wallet.
