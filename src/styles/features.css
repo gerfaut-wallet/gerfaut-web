@@ -90,7 +90,7 @@
     width: 100%;
     height: 56px;
   }
-  /* The last two wires go on between the cards. */
+  /* The trunk goes on between the cards. */
   .imports-spread {
     height: 168px;
     margin-bottom: -120px;
@@ -99,18 +99,24 @@
   .imports-spread path {
     vector-effect: non-scaling-stroke;
   }
+  /* Over the ends of the wires, which the clip of their entrance would
+     otherwise bring to the front. */
+  .imports > .imports-node,
+  .imports-to {
+    position: relative;
+  }
   .imports > .imports-node {
     width: 64px;
     height: 64px;
   }
   .imports-to {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 6%;
+    gap: 12px max(24px, 6%);
   }
   .imports-to > li {
     height: auto;
     min-height: 72px;
-    padding-inline: 12px;
+    padding-inline: 10px;
     overflow-wrap: anywhere;
   }
   .imports-amount {
@@ -127,7 +133,7 @@
     font-size: 0.875rem;
   }
   .imports-to > li {
-    padding-inline: 8px;
+    padding-inline: 6px;
     font-size: 0.875rem;
   }
   .imports-to > li > :first-child {
@@ -141,6 +147,10 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   .imports {
     max-width: 560px;
+  }
+  .imports > .imports-node {
+    width: 80px;
+    height: 80px;
   }
 }
 @media (min-width: 1024px) {
@@ -161,6 +171,15 @@
     flex-wrap: nowrap;
     align-items: center;
     padding: 0 16px 0 0;
+  }
+}
+/* The longest specimen stays clear of its wire in the narrowest columns. */
+@media (min-width: 1024px) and (max-width: 1059px) {
+  .imports .imports-from {
+    --text-data: 0.75rem;
+  }
+  .imports-from > li {
+    column-gap: 12px;
   }
 }
 
