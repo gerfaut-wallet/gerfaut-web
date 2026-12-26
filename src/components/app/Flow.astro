@@ -24,7 +24,7 @@ const { input, outputs, fee, label } = Astro.props;
   <div class="flow-inner">
     <div class:list={["flow-box flow-in", input.mine && "flow-mine"]}>
       <Icon name={input.mine ? "wallet" : "arrow-up-right"} size={14} />
-      <span class="flow-id">{input.id}</span>
+      <span class="flow-id">{input.id}{input.mine && <span class="flow-yours">Yours</span>}</span>
       <span class="flow-amount">{input.amount} BTC</span>
     </div>
     <svg class="flow-wire flow-wire-in" viewBox="0 0 56 144" aria-hidden="true">
@@ -49,7 +49,7 @@ const { input, outputs, fee, label } = Astro.props;
         outputs.map((output) => (
           <div class:list={["flow-box", output.mine && "flow-mine"]}>
             <Icon name={output.mine ? "arrow-down-left" : "arrow-up-right"} size={14} />
-            <span class="flow-id">{output.id}</span>
+            <span class="flow-id">{output.id}{output.mine && <span class="flow-yours">Yours</span>}</span>
             <span class="flow-amount">{output.amount} BTC</span>
           </div>
         ))

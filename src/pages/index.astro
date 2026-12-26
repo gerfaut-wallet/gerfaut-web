@@ -118,9 +118,10 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
           <span>Your private keys stay where they are.</span>
         </h2>
         <Imports wallets={wallets} />
-        <p class="mt-8 text-muted">
-          Paste it, open the file or scan the QR code. Sparrow, Coldcard and BSMS files
-          are read as they are.
+        <p class="mt-8 max-w-3xl text-lg text-pretty text-muted">
+          Gerfaut only watches: it cannot spend, and it refuses private keys and seed phrases. Your
+          signing device or its app shows the public key to paste or scan, and wallet files from
+          Sparrow, Coldcard and others open as they are.
         </p>
       </div>
     </section>
@@ -130,7 +131,7 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
           Everything about your bitcoin.
           <span>Without taking out your signing device.</span>
         </h2>
-        <Glance />
+        <Glance wallets={wallets} />
       </div>
     </section>
   </div>

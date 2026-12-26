@@ -1,23 +1,32 @@
 ---
+import Button from "./ui/Button.astro";
 import Icon from "./Icon.astro";
 import Calculator from "./app/Calculator.astro";
 import Flow from "./app/Flow.astro";
+import HomeScreen from "./app/HomeScreen.astro";
 import Notification from "./app/Notification.astro";
-import PathCard from "./app/PathCard.astro";
 import Pill from "./app/Pill.astro";
 import Qr from "./app/Qr.astro";
 
-/** The features on one grid: a sentence each, and the piece of the app it
-    is about, large enough to be read. The first line of the history in the
-    hero picture is the payment told here. */
+/** The features on one grid: a title and a sentence each, then the piece of
+    the app it is about, large enough to be read. The first line of the
+    history in the hero picture is the payment told here. */
+interface Props {
+  wallets: readonly { name: string; amount: string }[];
+}
+
+const { wallets } = Astro.props;
 ---
 
 <ul class="glance">
   <li class="tile tile-7 dark-island">
-    <p class="tile-words">
-      <strong>Know when your coins move.</strong> One notification when a payment
-      shows up, another when it confirms. On Android, even with Gerfaut closed.
-    </p>
+    <div class="tile-words">
+      <h3>Know when your coins move</h3>
+      <p>
+        One notification when a payment shows up, another when it confirms. On Android, even
+        with Gerfaut closed.
+      </p>
+    </div>
     <div
       class="night"
       role="img"
@@ -27,132 +36,139 @@ import Qr from "./app/Qr.astro";
       <Notification
         time="04:01"
         wallet="Cold storage"
-        text={"Received 0.09997565 BTC\u00a0· confirmed"}
+        text={"Received 0.09997565\u00a0BTC\u00a0· confirmed"}
       />
-      <Notification time="03:47" wallet="Cold storage" text={"Received 0.09997565 BTC\u00a0· pending"} />
-    </div>
-  </li>
-
-  <li class="tile tile-5">
-    <p class="tile-words">
-      <strong>See who can spend, and when.</strong> Multisig, recovery and inheritance
-      plans, read in plain words with the time left.
-    </p>
-    <div
-      class="mt-auto grid gap-3"
-      role="img"
-      aria-label="Two ways to spend, as the app shows them. Primary: key A, spendable now. Recovery: key B, once a coin has waited a year; no coin is unlocked yet, the next one opens in 147 days"
-    >
-      <PathCard
-        name="Primary"
-        tone="confirmed"
-        state="Spendable now"
-        condition="Key A"
-        signer={{ label: "Key A", fingerprint: "5c1bd648" }}
-      />
-      <PathCard
-        name="Recovery"
-        tone="neutral"
-        state="0 of 3 coins unlocked"
-        condition={"Key B and a wait of 52\u00a0560 blocks"}
-        signer={{ label: "Key B", fingerprint: "5a61ff8e" }}
-        wait={"52\u00a0560 blocks after the coin arrives ≈ 1 year"}
-        next={{ left: "21\u00a0168 blocks ≈ 147 days", date: "Jan 28, 2027, 04:01", done: 60 }}
+      <Notification
+        time="03:47"
+        wallet="Cold storage"
+        text={"Received 0.09997565\u00a0BTC\u00a0· pending"}
       />
     </div>
   </li>
 
   <li class="tile tile-5">
-    <p class="tile-words">
-      <strong>Use your own node.</strong> Then no outside server learns
-      which addresses are yours.
-      Tor is built in.
-    </p>
-    <div
-      class="backend mt-auto"
-      role="img"
-      aria-label="The backend setting of the app: a public server, or your own Electrum server, which is selected and reached through Tor"
-    >
-      <p class="backend-row"><span class="radio"></span>Public API</p>
-      <p class="backend-row"><span class="radio radio-on"></span>My own Electrum server</p>
-      <p class="backend-host">
-        <span class="font-data">umbrel7x…q4ad.onion</span>
+    <div class="tile-words">
+      <h3>See who can spend, and when</h3>
+      <p>Multisig, recovery and inheritance rules, read in plain words.</p>
+    </div>
+    <div class="policy">
+      <p class="policy-read">
+        Key A signs. A recovery key can spend once a coin has waited about 1 year.
       </p>
+      <p class="policy-key">
+        <span>Key A</span><Pill tone="confirmed" icon="check">Spendable now</Pill>
+      </p>
+      <div class="policy-key">
+        <span>Key B</span><Pill tone="neutral" icon="clock">In 147 days</Pill>
+        <svg class="policy-wait" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+          <rect width="100" height="4"></rect>
+          <rect class="policy-done" width="60" height="4"></rect>
+        </svg>
+        <span class="text-sm text-muted">Opens on Jan 28, 2027</span>
+      </div>
+    </div>
+  </li>
+
+  <li class="tile tile-5">
+    <div class="tile-words">
+      <h3>Use your own node</h3>
+      <p>
+        Gerfaut asks a server for your balance. Make it yours, and nobody else learns which
+        addresses you own. Tor is built in.
+      </p>
+    </div>
+    <div class="backend">
+      <Icon name="server" class="text-muted" />
+      <div class="min-w-0">
+        <p class="font-medium">My own Electrum server</p>
+        <p class="font-data text-data text-muted">umbrel7x…q4ad.onion</p>
+      </div>
       <p class="backend-state">
-        <span>Connected · Electrum</span>
+        <span>Connected</span>
         <Pill tone="confirmed" icon="onion">Tor on</Pill>
       </p>
     </div>
   </li>
 
   <li class="tile tile-7">
-    <p class="tile-words">
-      <strong>Follow every coin.</strong> Where it came from, where it went and what the
-      fee was, before you broadcast a transaction as well as after.
-    </p>
-    <div class="my-auto">
-      <Flow
-        label="The diagram of a transaction: 0.31284406 BTC comes in, 0.09997565 BTC goes to this wallet, 0.21285316 BTC goes elsewhere, and the fee is 0.00001525 BTC"
-        input={{ id: "725309…0e47:1", amount: "0.31284406" }}
-        outputs={[
-          { id: "bc1qen…grrd", amount: "0.21285316" },
-          { id: "bc1qcr…6fyu", amount: "0.09997565", mine: true },
-        ]}
-        fee="0.00001525"
-      />
+    <div class="tile-words">
+      <h3>Follow every coin</h3>
+      <p>
+        Where it came from, where it went and the fee, with your part in blue. Check a
+        transaction your device has signed the same way, before Gerfaut passes it on.
+      </p>
     </div>
+    <Flow
+      label="The diagram of a transaction: 0.31284406 BTC comes in, 0.09997565 BTC goes to this wallet, 0.21285316 BTC goes elsewhere, and the fee is 0.00001525 BTC"
+      input={{ id: "725309…0e47:1", amount: "0.31284406" }}
+      outputs={[
+        { id: "bc1qen…grrd", amount: "0.21285316" },
+        { id: "bc1qcr…6fyu", amount: "0.09997565", mine: true },
+      ]}
+      fee="0.00001525"
+    />
+  </li>
+
+  <li class="tile tile-4" data-disguise>
+    <div class="tile-words">
+      <h3>Hide it in plain sight</h3>
+      <p>
+        On Android, Gerfaut can open as a working calculator.
+        Try it: 2140, then =, brings the wallets back.
+      </p>
+    </div>
+    <div class="tile-calc">
+      <div class="h-full" data-disguise-calc><Calculator live /></div>
+      <div class="tile-open" data-disguise-wallets hidden>
+        <ul aria-label="The wallets behind the calculator">
+          {
+            wallets.map(({ name, amount }) => (
+              <li>
+                <span class="font-display font-semibold">{name}</span>
+                <span class="tabular-nums">
+                  {amount} <span class="text-muted">BTC</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <div data-disguise-again hidden>
+          <Button icon="lock" class="w-full" data-disguise-back>Hide the wallets</Button>
+        </div>
+      </div>
+    </div>
+    <p class="sr-only" role="status" data-disguise-status></p>
   </li>
 
   <li class="tile tile-4">
-    <p class="tile-words">
-      <strong>Hide it in plain sight.</strong> On Android, Gerfaut can open as a working
-      calculator. Your PIN brings your wallets back.
-    </p>
-    <div class="tile-calc" role="img" aria-label="A plain calculator on a phone">
-      <Calculator />
+    <div class="tile-words">
+      <h3>Check without opening</h3>
+      <p>
+        Android widgets put your balance on the home screen. Amounts stay hidden until you
+        turn them on.
+      </p>
     </div>
-  </li>
-
-  <li class="tile tile-4">
-    <p class="tile-words">
-      <strong>Check without opening the app.</strong> Android widgets put your balance on
-      the home screen. Amounts stay hidden until you turn them on.
-    </p>
-    <div
-      class="widgets"
-      role="img"
-      aria-label="Two widgets: the balance of four wallets, each amount hidden behind dots, and the block height"
-    >
-      <div class="widget">
-        <p class="widget-label">Balance</p>
-        <p class="widget-figure">•••••</p>
-        {
-          ["Cold storage", "Family vault", "Savings", "Inheritance"].map((name) => (
-            <p class="widget-line">
-              <span class="text-muted">{name}</span>
-              <span>•••••</span>
-            </p>
-          ))
-        }
-      </div>
-      <div class="widget">
-        <p class="widget-label">Network</p>
-        <p class="widget-figure tabular-nums">966&nbsp;997</p>
-        <p class="text-xs text-muted">Block height</p>
-      </div>
-    </div>
+    <HomeScreen wallets={wallets} />
   </li>
 
   <li class="tile tile-4 dark-island">
-    <p class="tile-words">
-      <strong>Move it all in one scan.</strong> An encrypted backup carries every wallet
-      from your desktop to your phone, by QR code or as a file.
-    </p>
-    <div class="scan">
-      <span class="scan-code"><Qr class="block h-auto w-full" /></span>
-      <p class="mt-4 flex items-center justify-center gap-2 text-sm text-muted">
-        <Icon name="scan-line" size={16} />4 wallets, no private keys
+    <div class="tile-words">
+      <h3>Move it all in one scan</h3>
+      <p>
+        An encrypted backup carries every wallet from desktop to phone, by QR code or as a
+        file, and never a private key.
       </p>
+    </div>
+    <div class="backup-code">
+      <Qr class="block h-auto w-full" />
+      <p class="backup-note">4 wallets, encrypted with your password</p>
     </div>
   </li>
 </ul>
+
+<script>
+  import { startDisguise } from "../lib/disguise";
+
+  const disguise = document.querySelector<HTMLElement>("[data-disguise]");
+  if (disguise) startDisguise(disguise);
+</script>

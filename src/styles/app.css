@@ -1,6 +1,6 @@
 /* Pieces of the app, rebuilt in HTML so that they read at any size: a
-   notification, the diagram of a transaction, a spending path, the
-   calculator that hides the app. The words, the colours and the shapes are
+   notification, the diagram of a transaction, the calculator that hides the
+   app, the widget. The words, the colours and the shapes are
    those of the apps. */
 
 :root {
@@ -26,8 +26,7 @@
    would run into each other. */
 .app-label,
 .app-pill,
-.app-notification,
-.path-card {
+.app-notification {
   word-spacing: 0.08em;
 }
 
@@ -75,8 +74,8 @@
 .app-notification {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr);
-  gap: 12px;
-  padding: 16px;
+  gap: 10px;
+  padding: 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -143,6 +142,12 @@
 .flow-mine > svg {
   color: var(--color-primary);
 }
+.flow-yours {
+  margin-left: 8px;
+  color: var(--color-primary);
+  font-family: var(--font-ui);
+  font-weight: 500;
+}
 .flow-tx {
   display: grid;
   width: 48px;
@@ -184,6 +189,10 @@
   grid-column: 1;
 }
 @container (max-width: 559px) {
+  .flow-out .flow-yours {
+  margin-left: 8px;
+    display: none;
+  }
   .flow-wire-in {
     width: 1px;
     height: 24px;
@@ -243,53 +252,6 @@
     border-left: 1.5px solid var(--color-border);
     content: "";
   }
-}
-
-/* A spending path, as the Policy page shows it. */
-.path-card {
-  display: grid;
-  gap: 14px;
-  padding: 20px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  font-size: var(--text-body-sm);
-  line-height: var(--text-body-sm--line-height);
-}
-.path-card [data-path-name] {
-  text-transform: uppercase;
-}
-.path-signer {
-  display: inline-flex;
-  width: fit-content;
-  align-items: center;
-  gap: 6px;
-  padding: 2px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 9999px;
-  background: var(--color-background);
-  font-size: var(--text-label);
-}
-.path-wait {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-.path-wait svg {
-  flex-shrink: 0;
-  margin-top: 4px;
-  color: var(--color-muted);
-}
-.path-progress {
-  display: block;
-  width: 100%;
-  height: 4px;
-  margin-top: 10px;
-  border-radius: 2px;
-  fill: var(--color-sunken);
-}
-.path-progress .path-done {
-  fill: var(--color-muted);
 }
 
 /* The calculator, in the type of the system, as on the phone. */
@@ -358,5 +320,55 @@ button.calc-key:active {
 .calc-eq {
   background: var(--calc-equals);
   color: #ffffff;
+}
+
+/* The home screen of a phone, and the widget of the app on it. */
+.home-screen {
+  display: grid;
+  width: min(100%, 300px);
+  align-content: space-between;
+  gap: 32px;
+  padding: 28px 16px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-sunken);
+}
+.home-clock {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-align: center;
+}
+.home-widget {
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-size: var(--text-body-sm);
+}
+.home-total {
+  margin-bottom: 6px;
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.home-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* The code of a backup: dark on light, whatever is around it, or a camera
+   reads nothing. */
+.backup-code {
+  display: block;
+  width: min(100%, 300px);
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  color: #0b0f14;
 }
 }
