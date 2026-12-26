@@ -32,7 +32,10 @@ const { wallets } = Astro.props;
       role="img"
       aria-label="Two notifications: at 03:47, Cold storage received 0.09997565 BTC, pending; at 04:01, the same payment, confirmed"
     >
-      <p class="night-clock">04:01</p>
+      <div>
+        <p class="night-clock">04:01</p>
+        <p class="mt-2 text-muted">Thursday, September 3</p>
+      </div>
       <Notification
         time="04:01"
         wallet="Cold storage"
@@ -49,7 +52,8 @@ const { wallets } = Astro.props;
   <li class="tile tile-5">
     <div class="tile-words">
       <h3>See who can spend, and when</h3>
-      <p>Multisig, recovery and inheritance rules, read in plain words.</p>
+      <p>Multisig, recovery and inheritance rules, in plain words. Here, a backup key can spend
+        bitcoin that has not moved for a year.</p>
     </div>
     <div class="policy">
       <p class="policy-read">
@@ -73,8 +77,8 @@ const { wallets } = Astro.props;
     <div class="tile-words">
       <h3>Use your own node</h3>
       <p>
-        Gerfaut asks a server for your balance. Make it yours, and nobody else learns which
-        addresses you own. Tor is built in.
+        Gerfaut asks a public server for your balance, or your own. With yours, nobody else
+        learns which addresses you hold. Tor is built in.
       </p>
     </div>
     <div class="backend">
@@ -87,6 +91,10 @@ const { wallets } = Astro.props;
         <span>Connected</span>
         <Pill tone="confirmed" icon="onion">Tor on</Pill>
       </p>
+      <p class="backend-state">
+        <span class="text-muted">Who sees your addresses</span>
+        <span class="font-medium whitespace-nowrap">Only you</span>
+      </p>
     </div>
   </li>
 
@@ -94,8 +102,8 @@ const { wallets } = Astro.props;
     <div class="tile-words">
       <h3>Follow every coin</h3>
       <p>
-        Where it came from, where it went and the fee, with your part in blue. Check a
-        transaction your device has signed the same way, before Gerfaut passes it on.
+        Where it came from, where it went and the fee, with your part in blue. Once your device
+        has signed a transaction, check it here before Gerfaut hands it to the network.
       </p>
     </div>
     <Flow
@@ -113,9 +121,9 @@ const { wallets } = Astro.props;
     <div class="tile-words">
       <h3>Hide it in plain sight</h3>
       <p>
-        On Android, Gerfaut can open as a working calculator.
-        Try it: 2140, then =, brings the wallets back.
+        On Android, Gerfaut can open as a working calculator. Your PIN brings your wallets back.
       </p>
+      <p class="tile-try">Try it: 2140, then =</p>
     </div>
     <div class="tile-calc">
       <div class="h-full" data-disguise-calc><Calculator live /></div>
@@ -144,8 +152,8 @@ const { wallets } = Astro.props;
     <div class="tile-words">
       <h3>Check without opening</h3>
       <p>
-        Android widgets put your balance on the home screen. Amounts stay hidden until you
-        turn them on.
+        Android widgets put your balance on the home screen. Amounts are hidden until
+        you turn them on, as here.
       </p>
     </div>
     <HomeScreen wallets={wallets} />

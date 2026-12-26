@@ -136,15 +136,15 @@
   white-space: nowrap;
 }
 .flow-mine {
-  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-surface));
-  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface));
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
 }
 .flow-mine > svg {
   color: var(--color-primary);
 }
 .flow-yours {
   margin-left: 8px;
-  color: var(--color-primary);
+  color: var(--color-primary-hover);
   font-family: var(--font-ui);
   font-weight: 500;
 }

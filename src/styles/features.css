@@ -71,8 +71,11 @@
   }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
-  .imports-to {
+    .imports-to {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .imports-from {
+    max-width: 440px;
   }
 }
 @media (min-width: 1024px) {
@@ -146,6 +149,10 @@
   color: var(--color-muted);
   text-wrap: pretty;
 }
+.tile-words > .tile-try {
+  color: var(--color-text);
+  font-weight: 600;
+}
 .tile > .home-screen,
 .tile > .backup-code,
 .tile-calc {
@@ -187,8 +194,7 @@
   gap: 12px;
 }
 .night-clock {
-  margin-bottom: 8px;
-  font-family: var(--font-display);
+    font-family: var(--font-display);
   font-size: clamp(4.5rem, 24vw, 7rem);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -267,9 +273,14 @@
 
 /* The calculator, and the wallets behind it, in one place. */
 .tile-calc,
-.tile > .home-screen {
+.tile > .home-screen,
+.tile > .backup-code {
   width: min(100%, 300px);
   height: 420px;
+}
+.tile > .backup-code {
+  display: grid;
+  align-content: center;
 }
 .tile-calc {
   overflow: hidden;
