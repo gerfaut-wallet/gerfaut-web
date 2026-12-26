@@ -27,7 +27,7 @@ The site behind gerfaut-wallet.com: static pages built with Astro and Tailwind, 
 - The screenshots of the desktop app open at full size. On a phone, the home page starts with the mobile app, large enough to read.
 - The mobile app is shown in an Android phone drawn for the site, and the picture that comes with a shared link follows the new layout.
 - The banner and the label about the public beta are gone from the header. The download page says it once, with the links to report a problem.
-- How to check a release has its own part of the home page: the way from the code to the signed files, the fingerprint of a real file that changes with a single byte, and the two commands to run, each with a button to copy it.
+- The home page says where the code is and shows the minisign public key whole, with a button to copy it. The commands that check a file are on the download page.
 - The home page ends on the four systems Gerfaut runs on, each a link to its files.
 - The privacy policy has a table of contents on wide screens, and a box for each request that leaves your device.
 - The site loads fonts cut to the Latin characters it uses, 112 KB instead of 365 KB. The full files keep their addresses.

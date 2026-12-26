@@ -324,222 +324,23 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* The way of a release, from its code to the visitor. The steps share the
-   height of the tile beside them, up to a point. */
-.made {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.made > ol {
-  display: grid;
-  flex: 1 1 auto;
-  grid-auto-rows: 1fr;
+/* The key that signs the releases: a field on the tile, so it takes the
+   surface of the cards. The links are 44px tall: they give back what they
+   add to the foot of the tile. */
+.release > .tile {
   gap: 20px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
 }
-@media (min-width: 1024px) {
-  .made > ol {
-    max-height: 27.5rem;
-  }
+.release .code-copy {
+  margin: 0 0 4px;
 }
-.made li {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: center;
-  column-gap: 14px;
-  padding: 12px 16px;
+.release .code-block {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  font-variant-numeric: tabular-nums;
-  word-spacing: 0.06em;
-}
-.made li > svg {
-  grid-row: span 2;
-  align-self: center;
-  color: var(--color-muted);
-}
-.made li:last-child > svg {
-  color: var(--color-primary);
-}
-.made li + li::before {
-  position: absolute;
-  bottom: calc(100% + 1px);
-  left: 25.25px;
-  width: 1.5px;
-  height: 20px;
-  background: var(--color-border);
-  content: "";
-}
-
-/* A file and its two fingerprints: the one the author published, and the
-   one of the visitor, which the switch changes by a byte. */
-.compare {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: start;
-  align-items: center;
-  gap: 12px;
-  padding: 24px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
-.compare > :not(.switch, label) {
-  grid-column: 1 / -1;
-}
-.compare-file {
-  display: flex;
-  margin-bottom: 8px;
-  align-items: center;
-  gap: 10px;
-  overflow-wrap: anywhere;
-}
-.compare-name {
-  word-spacing: 0.08em;
-  display: flex;
-  min-height: 24px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: var(--text-body-sm);
-  font-weight: 500;
-}
-.compare > label {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  font-weight: 500;
-  cursor: pointer;
-}
-.fingerprint {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-}
-.fingerprint > [aria-hidden] {
-  padding-block: 5px;
-  border-radius: var(--radius-sm);
-  background: var(--color-sunken);
-  font-family: var(--font-data);
-  font-size: 0.9375rem;
-  line-height: 1.4;
-  text-align: center;
-}
-@media (min-width: 640px) {
-  .fingerprint {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
-}
-.compare-yours {
-  display: grid;
-}
-.compare-yours > * {
-  grid-area: 1 / 1;
-}
-.compare-yours > .when-changed > [aria-hidden] {
-  background: var(--color-alert-surface);
-  color: var(--color-alert);
-}
-.when-changed,
-.switch:checked ~ * .when-same {
-  display: none;
-}
-.switch:checked ~ .compare-name .when-changed {
-  display: inline-flex;
-}
-.switch:checked ~ .compare-yours > .when-changed {
-  display: grid;
-}
-
-/* The switch of the app. */
-.switch {
-  position: relative;
-  width: 44px;
-  height: 24px;
-  margin: 0;
-  appearance: none;
-  border-radius: 9999px;
-  background: var(--color-muted);
-  cursor: pointer;
-  transition: background-color var(--motion-base) var(--ease-out-toundra);
-}
-.switch::before {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--color-surface);
-  transition: transform var(--motion-base) var(--ease-out-toundra);
-  content: "";
-}
-.switch:checked {
-  background: var(--color-primary);
-}
-.switch:checked::before {
-  transform: translateX(20px);
-}
-
-/* Forced colours paint over the track and the knob: the browser draws its
-   own checkbox. */
-@media (forced-colors: active) {
-  .switch {
-    appearance: auto;
-  }
-  .switch::before {
-    display: none;
-  }
-}
-
-/* Under the fingerprints, the commands that make the comparison. Open,
-   they take the whole width and the link goes under them. */
-.compare-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 24px;
-  padding-top: 12px;
-  margin: 4px 0 -12px;
-  border-top: 1px solid var(--color-border);
-}
-.compare-foot .disclosure {
-  margin-left: -8px;
-}
-.compare-foot > details[open] {
-  flex-basis: 100%;
-}
-.commands {
-  padding-bottom: 12px;
-}
-.commands > p:first-child {
-  margin-top: 8px;
-  font-size: var(--text-body-sm);
-  color: var(--color-muted);
-}
-.commands h4 {
-  margin-top: 16px;
-  font-size: var(--text-body-sm);
-  font-weight: 500;
-}
-.command-says {
-  margin-top: 8px;
-  color: var(--color-muted);
-  font-family: var(--font-data);
-  font-size: var(--text-data);
-  line-height: var(--text-data--line-height);
-  overflow-wrap: anywhere;
-}
-@media (max-width: 639px) {
-  .compare {
-    padding: 16px;
-  }
+.release-link {
+  align-self: end;
+  justify-self: start;
+  margin-bottom: -12px;
 }
 
 /* From the falcon to the systems it runs on. */

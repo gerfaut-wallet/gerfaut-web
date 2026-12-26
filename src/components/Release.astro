@@ -1,107 +1,37 @@
 ---
 import Button from "./ui/Button.astro";
 import CodeBlock from "./CodeBlock.astro";
-import Fingerprint from "./Fingerprint.astro";
-import Icon from "./Icon.astro";
-import release from "../data/fingerprint.json";
-import { ownerUrl, repoUrl } from "../lib/github";
-import { checkFile, checkSignature } from "../lib/release";
+import { ownerUrl } from "../lib/github";
+import { minisignKey } from "../lib/release";
 
-/** Where a release comes from and how to check a file of it, on the grid
-    of the features. The commands stay folded: they are for the visitor who
-    has the file. The two fingerprints are real: the file of the release,
-    then the same file with a single byte changed. The switch works without
-    a script. */
-const steps = [
-  { icon: "github", name: "Source code", does: `Tag ${release.tag}, open to anyone` },
-  { icon: "boxes", name: "GitHub Actions", does: "Builds the files from that tag" },
-  { icon: "file-text", name: "The author", does: "Signs the list of fingerprints" },
-  { icon: "shield-check", name: "You", does: "Compare your file with the list" },
-] as const;
+/** The code, and the key that signs every release, on the grid of the
+    features. How to use the key is on the download page. */
 ---
 
 <ul class="glance release">
   <li class="tile tile-5">
     <div class="tile-words">
-      <h3>Follow a release from its code</h3>
-      <p>
-        Every app is open source under AGPL-3.0. GitHub Actions builds each release from its tag,
-        the exact code of that version.
-      </p>
+      <h3>Open source</h3>
+      <p>The code of every app is on GitHub, under AGPL-3.0.</p>
     </div>
-    <div class="made">
-      <ol aria-label="The way of a release">
-        {
-          steps.map(({ icon, name, does }) => (
-            <li>
-              <Icon name={icon} size={20} />
-              <span class="font-medium">{name}</span>
-              <span class="text-sm text-muted">{does}</span>
-            </li>
-          ))
-        }
-      </ol>
-      <Button href={ownerUrl} variant="quiet" icon="github" external class="self-start">
-        Read the code on GitHub
+    <Button href={ownerUrl} variant="quiet" icon="github" external class="release-link">
+      Read the code
+    </Button>
+  </li>
+  <li class="tile tile-7">
+    <div class="tile-words">
+      <h3>Signed by the author</h3>
+      <p>Every release can be checked with this minisign public key.</p>
+    </div>
+    <div class="grid">
+      <CodeBlock text={minisignKey} label="the minisign public key" />
+      <Button href="/download#verify" variant="quiet" icon="shield-check" class="release-link">
+        Verify a download
       </Button>
     </div>
   </li>
-
-  <li class="tile tile-7">
-    <div class="tile-words">
-      <h3>Spot a single changed byte</h3>
-      <p>
-        Every file has a fingerprint. If yours is different, it is not the file the author
-        published. The list, SHA256SUMS, is signed with minisign.
-      </p>
-    </div>
-    <div class="compare">
-      <p class="compare-file">
-        <Icon name="file-text" size={16} class="text-muted" />
-        <span class="font-data text-data">{release.file}</span>
-      </p>
-      <p class="compare-name">Fingerprint the author published</p>
-      <Fingerprint value={release.sha256} />
-      <input type="checkbox" role="switch" id="one-byte" class="switch" autocomplete="off" />
-      <label for="one-byte">
-        <span>
-          Change one byte <span class="whitespace-nowrap text-muted">of {release.bytes.toLocaleString("en-US")}</span>
-        </span>
-      </label>
-      <div class="compare-name">
-        Fingerprint of your file
-        <p role="status">
-          <span class="app-pill app-pill-neutral when-same"><Icon name="check" size={12} />Same</span>
-          <span class="app-pill app-pill-alert when-changed"><Icon name="x" size={12} />Different</span>
-        </p>
-      </div>
-      <div class="compare-yours">
-        <Fingerprint value={release.sha256} class="when-same" />
-        <Fingerprint value={release.oneByteChanged} class="when-changed" />
-      </div>
-      <div class="compare-foot">
-        <details>
-          <summary class="disclosure"><Icon name="chevron-right" size={16} />The two commands, for Linux</summary>
-          <div class="commands">
-            <p>
-              First put SHA256SUMS and SHA256SUMS.minisig, from the
-              <a href={repoUrl("gerfaut-desktop", "releases/latest")} class="link">release page</a>, in
-              the folder of your file.
-            </p>
-            <h4>Did the author sign the list?</h4>
-            <CodeBlock text={checkSignature} label="the minisign command" />
-            <p class="command-says">Signature and comment signature verified</p>
-            <h4>Is your file on it?</h4>
-            <CodeBlock text={checkFile} label="the sha256sum command" />
-            <p class="command-says">{release.file}: OK</p>
-          </div>
-        </details>
-        <Button href="/download#verify" variant="quiet" icon="shield-check">Verify a download</Button>
-      </div>
-      <p id="copy-said" class="sr-only" role="status"></p>
-    </div>
-  </li>
 </ul>
+<p id="copy-said" class="sr-only" role="status"></p>
 
 <script>
   import { startCopy } from "../lib/copy";

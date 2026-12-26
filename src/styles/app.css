@@ -7,9 +7,6 @@
   /* Confirmed: a payment that arrived, a lock that has run out. */
   --color-confirmed: #116b41;
   --color-confirmed-surface: #dcf5e6;
-  /* Alert: what should not be there. */
-  --color-alert: #b3261e;
-  --color-alert-surface: #fde7e7;
   /* The calculator is no part of the palette: it must not look like
      Gerfaut. These are the colours of the Android app. */
   --calc-ground: #f5f5f5;
@@ -61,10 +58,6 @@
 .app-pill-confirmed {
   background: var(--color-confirmed-surface);
   color: var(--color-confirmed);
-}
-.app-pill-alert {
-  background: var(--color-alert-surface);
-  color: var(--color-alert);
 }
 .app-pill-pending {
   background: var(--color-pending-surface);
