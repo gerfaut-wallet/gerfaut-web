@@ -31,7 +31,7 @@ const cards: { slot: Slot; name: string; formats: string; trouble: string }[] = 
   <ul>
     {
       cards.map(({ slot, name, formats, trouble }) => (
-        <li class="files" data-platform={slot}>
+        <li class="files" id={`files-${slot}`} data-platform={slot}>
           <div class="files-head">
             <Icon name={slot} size={20} />
             <h2>{name}</h2>
@@ -140,6 +140,7 @@ const cards: { slot: Slot; name: string; formats: string; trouble: string }[] = 
     if (!mine || !block || !button || !note || !label) return;
     const file = first.get(mine);
     // Without a file, the button goes where the card goes, and says so.
+    // Until GitHub answers, it goes to the card itself.
     const panel = asked ? cardOf(mine)?.querySelector<HTMLAnchorElement>("a[data-state]:not([hidden])") : null;
     label.textContent = panel?.dataset.button ?? `Download for ${nameOf(mine)}`;
     const sign = panel?.querySelector("svg")?.cloneNode(true);
@@ -147,7 +148,7 @@ const cards: { slot: Slot; name: string; formats: string; trouble: string }[] = 
       button.querySelector("svg")?.remove();
       button.append(sign);
     }
-    button.href = file?.href ?? panel?.href ?? "#files";
+    button.href = file?.href ?? panel?.href ?? `#files-${mine}`;
     if (file) note.replaceChildren(...facts([file.label, file.size, ...(versions.get(mine) ?? [])]));
     else note.textContent = asked ? (panel?.querySelector(".file-name")?.textContent ?? "") : "Checking the latest release…";
     block.hidden = false;
