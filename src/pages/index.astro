@@ -176,5 +176,8 @@ const heroPhone = await getImage({ src: androidWallet, widths: phoneWidths, size
       const label = link.querySelector("span");
       if (label) label.textContent = `Download for ${detected.name}`;
     }
+    document
+      .querySelector(`.systems a[href$="#${detected.slot}"]`)
+      ?.toggleAttribute("data-mine", true);
   });
 </script>

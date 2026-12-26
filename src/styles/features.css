@@ -188,13 +188,6 @@
   .tile.tile-4 {
     grid-column: span 4;
   }
-  .glance > .tile-12 {
-    grid-column: 1 / -1;
-    grid-row: auto;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    grid-template-rows: none;
-    column-gap: 40px;
-  }
 }
 
 /* The night: the hour, and what came in. */
@@ -322,16 +315,19 @@
   border-top: 1px solid var(--color-border);
 }
 
-/* The way of a release, from its code to its signature. */
+/* The way of a release, from its code to the visitor. The steps share the
+   height of the tile beside them, up to a point. */
 .made {
-  display: grid;
-  grid-template-rows: 1fr auto;
-  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 .made > ol {
   display: grid;
+  max-height: 440px;
+  flex: 1 1 auto;
   grid-auto-rows: 1fr;
-  gap: 24px;
+  gap: 20px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -339,27 +335,30 @@
 .made li {
   position: relative;
   display: grid;
-  min-height: 64px;
-  grid-template-columns: auto auto minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  padding: 0 16px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  column-gap: 14px;
+  padding: 12px 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-}
-.made li > :last-child {
-  text-align: right;
+  font-variant-numeric: tabular-nums;
+  word-spacing: 0.06em;
 }
 .made li > svg {
+  grid-row: span 2;
+  align-self: center;
   color: var(--color-muted);
+}
+.made li:last-child > svg {
+  color: var(--color-primary);
 }
 .made li + li::before {
   position: absolute;
   bottom: calc(100% + 1px);
-  left: 50%;
+  left: 25.25px;
   width: 1.5px;
-  height: 24px;
+  height: 20px;
   background: var(--color-border);
   content: "";
 }
@@ -388,6 +387,7 @@
   overflow-wrap: anywhere;
 }
 .compare-name {
+  word-spacing: 0.08em;
   display: flex;
   min-height: 24px;
   align-items: center;
@@ -473,42 +473,44 @@
   transform: translateX(20px);
 }
 
-/* The two questions of a check: the command that asks, and its answer. */
-.commands {
-  display: grid;
-  align-content: center;
-  padding: 24px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-@media (max-width: 639px) {
-  .commands,
-  .compare {
-    padding: 16px;
-  }
-}
-.commands > div + div {
-  padding-top: 20px;
-  margin-top: 20px;
+/* Under the fingerprints, the commands that make the comparison. Open,
+   they take the whole width and the link goes under them. */
+.compare-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding-top: 12px;
+  margin: 4px 0 -12px;
   border-top: 1px solid var(--color-border);
 }
+.compare-foot .disclosure {
+  margin-left: -8px;
+}
+.compare-foot > details[open] {
+  flex-basis: 100%;
+}
+.commands {
+  padding-bottom: 12px;
+}
 .commands h4 {
+  margin-top: 16px;
+  font-size: var(--text-body-sm);
   font-weight: 500;
 }
 .command-says {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--color-muted);
   font-family: var(--font-data);
   font-size: var(--text-data);
   line-height: var(--text-data--line-height);
   overflow-wrap: anywhere;
 }
-.command-says > svg {
-  flex-shrink: 0;
-  margin-top: 3px;
+@media (max-width: 639px) {
+  .compare {
+    padding: 16px;
+  }
 }
 
 /* From the falcon to the systems it runs on. */
@@ -545,9 +547,56 @@
   margin-bottom: 4px;
   color: var(--color-primary);
 }
+/* The system the button names. */
+.systems a[data-mine] {
+  border-color: var(--color-primary);
+}
 @media (hover: hover) {
   .systems a:hover {
     background: var(--color-sunken);
+  }
+}
+/* On a phone, a third wire goes down between the two columns, then to
+   each system of the second row. */
+@media (max-width: 767px) {
+  .systems > ul {
+    position: relative;
+    grid-auto-rows: 1fr;
+    row-gap: 32px;
+  }
+  .systems > ul::before,
+  .systems li:nth-child(n + 3)::before {
+    position: absolute;
+    border: 0 solid color-mix(in srgb, var(--color-primary) 55%, var(--color-surface));
+    content: "";
+  }
+  .systems > ul::before {
+    top: -56px;
+    left: calc(50% - 0.5px);
+    height: calc(56px + 50%);
+    border-left-width: 1px;
+  }
+  .systems > .systems-split {
+    stroke-width: 1;
+  }
+  .systems li:nth-child(n + 3) {
+    position: relative;
+  }
+  .systems li:nth-child(n + 3)::before {
+    bottom: 100%;
+    height: 16px;
+  }
+  .systems li:nth-child(3)::before {
+    right: -4.5px;
+    left: 50%;
+    border-width: 1px 0 0 1px;
+    border-top-left-radius: 12px;
+  }
+  .systems li:nth-child(4)::before {
+    right: 50%;
+    left: -4.5px;
+    border-width: 1px 1px 0 0;
+    border-top-right-radius: 12px;
   }
 }
 .systems-wire {

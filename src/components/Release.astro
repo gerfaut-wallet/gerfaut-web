@@ -8,9 +8,16 @@ import { ownerUrl } from "../lib/github";
 import { checkFile, checkSignature } from "../lib/release";
 
 /** Where a release comes from and how to check a file of it, on the grid
-    of the features. The two fingerprints are real: the file of the release,
+    of the features. The commands stay folded: they are for the visitor who
+    has the file. The two fingerprints are real: the file of the release,
     then the same file with a single byte changed. The switch works without
     a script. */
+const steps = [
+  { icon: "github", name: "Source code", does: `Tag ${release.tag}, open to anyone` },
+  { icon: "boxes", name: "GitHub Actions", does: "Builds the files from that tag" },
+  { icon: "file-text", name: "The author", does: "Signs the list of fingerprints" },
+  { icon: "shield-check", name: "You", does: "Compare your file with the list" },
+] as const;
 ---
 
 <ul class="glance release">
@@ -23,24 +30,18 @@ import { checkFile, checkSignature } from "../lib/release";
       </p>
     </div>
     <div class="made">
-      <ol aria-label="How a release is made">
-        <li>
-          <Icon name="github" size={16} />
-          <span class="font-medium">Source code</span>
-          <span class="font-data text-data text-muted">tag {release.tag}</span>
-        </li>
-        <li>
-          <Icon name="boxes" size={16} />
-          <span class="font-medium">GitHub Actions</span>
-          <span class="text-sm text-muted">builds the files</span>
-        </li>
-        <li>
-          <Icon name="shield-check" size={16} />
-          <span class="font-medium">The author</span>
-          <span class="text-sm text-muted">signs the list</span>
-        </li>
+      <ol aria-label="The way of a release">
+        {
+          steps.map(({ icon, name, does }) => (
+            <li>
+              <Icon name={icon} size={20} />
+              <span class="font-medium">{name}</span>
+              <span class="text-sm text-muted">{does}</span>
+            </li>
+          ))
+        }
       </ol>
-      <Button href={ownerUrl} variant="quiet" icon="github" external class="justify-self-start">
+      <Button href={ownerUrl} variant="quiet" icon="github" external class="self-start">
         Read the code on GitHub
       </Button>
     </div>
@@ -50,8 +51,8 @@ import { checkFile, checkSignature } from "../lib/release";
     <div class="tile-words">
       <h3>Spot a single changed byte</h3>
       <p>
-        The author signs a list with the fingerprint of every file. If yours is different, it is
-        not the file they published.
+        Every file has a fingerprint. If yours is different, it is not the file the author
+        published. The list, SHA256SUMS, is signed with minisign.
       </p>
     </div>
     <div class="compare">
@@ -78,30 +79,19 @@ import { checkFile, checkSignature } from "../lib/release";
         <Fingerprint value={release.sha256} class="when-same" />
         <Fingerprint value={release.oneByteChanged} class="when-changed" />
       </div>
-    </div>
-  </li>
-
-  <li class="tile tile-12">
-    <div class="tile-words">
-      <h3>Check yours in two commands</h3>
-      <p>
-        The list is a file named SHA256SUMS, signed with a tool called minisign. The commands
-        shown are for Linux.
-      </p>
-      <Button href="/download#verify" icon="shield-check" class="mt-6">Verify a download</Button>
-    </div>
-    <div class="commands">
-      <div>
-        <h4>Did the author sign the list?</h4>
-        <CodeBlock text={checkSignature} label="the minisign command" />
-        <p class="command-says">
-          <Icon name="check" size={14} />Signature and comment signature verified
-        </p>
-      </div>
-      <div>
-        <h4>Is your file on it?</h4>
-        <CodeBlock text={checkFile} label="the sha256sum command" />
-        <p class="command-says"><Icon name="check" size={14} />{release.file}: OK</p>
+      <div class="compare-foot">
+        <details>
+          <summary class="disclosure"><Icon name="chevron-right" size={16} />The two commands, for Linux</summary>
+          <div class="commands">
+            <h4>Did the author sign the list?</h4>
+            <CodeBlock text={checkSignature} label="the minisign command" />
+            <p class="command-says">Signature and comment signature verified</p>
+            <h4>Is your file on it?</h4>
+            <CodeBlock text={checkFile} label="the sha256sum command" />
+            <p class="command-says">{release.file}: OK</p>
+          </div>
+        </details>
+        <Button href="/download#verify" variant="quiet" icon="shield-check">Verify a download</Button>
       </div>
       <p id="copy-said" class="sr-only" role="status"></p>
     </div>
