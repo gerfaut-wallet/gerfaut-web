@@ -14,6 +14,7 @@
   --calc-muted: #616161;
   --calc-digit: #ffffff;
   --calc-function: #e0e0e0;
+  --calc-function-ink: #424242;
   --calc-equals: #3f51b5;
 }
 .dark-island {
@@ -83,6 +84,14 @@
   font-size: var(--text-body-sm);
   line-height: var(--text-body-sm--line-height);
 }
+/* On a phone, room for what happened on one line, as Android has it. */
+@media (max-width: 479px) {
+  .app-notification {
+    gap: 8px;
+    padding: 12px 10px;
+    word-spacing: 0;
+  }
+}
 .app-notification-mark {
   display: grid;
   width: 36px;
@@ -136,8 +145,8 @@
   white-space: nowrap;
 }
 .flow-mine {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-surface));
+  background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
 }
 .flow-mine > svg {
   color: var(--color-primary);
@@ -187,6 +196,18 @@
 }
 .flow-fee > .flow-amount {
   grid-column: 1;
+}
+/* When the diagram is narrow, the app shortens what names a branch. */
+.flow-long {
+  display: none;
+}
+@container (min-width: 590px) {
+  .flow-long {
+    display: inline;
+  }
+  .flow-short {
+    display: none;
+  }
 }
 @container (max-width: 559px) {
   /* No room for both: which part is yours says more than its address. */
@@ -319,6 +340,7 @@ button.calc-key:active {
 }
 .calc-fn {
   background: var(--calc-function);
+  color: var(--calc-function-ink);
 }
 .calc-eq {
   background: var(--calc-equals);
@@ -330,38 +352,47 @@ button.calc-key:active {
   display: grid;
   width: min(100%, 300px);
   align-content: space-between;
-  gap: 32px;
-  padding: 28px 16px 16px;
+  gap: 16px;
+  padding: 24px 16px 16px;
   border-radius: var(--radius-lg);
   background: var(--color-sunken);
 }
 .home-clock {
   font-family: var(--font-display);
-  font-size: 4rem;
+  font-size: 3.5rem;
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1;
   text-align: center;
 }
 .home-widget {
-  padding: 16px;
+  padding: 12px 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  background: var(--color-background);
   font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
 }
 .home-total {
   margin-bottom: 6px;
   font-size: 1.5rem;
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }
 .home-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
   margin-top: 6px;
+}
+.home-name,
+.home-synced {
+  color: var(--color-muted);
+  font-size: var(--text-label);
+}
+.home-name {
+  font-weight: 500;
+}
+.home-synced {
+  margin-top: 12px;
 }
 
 /* The code of a backup: dark on light, whatever is around it, or a camera

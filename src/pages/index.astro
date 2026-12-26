@@ -29,7 +29,7 @@ const heroFull = await getImage({ src: hero, width: hero.width, quality: 90 });
 
 // On a small screen the phone of the hero is the first picture of the
 // page: fetched at once there, and only there.
-const heroPhoneSizes = "(min-width: 768px) 208px, 244px";
+const heroPhoneSizes = "(min-width: 768px) 194px, 244px";
 const heroPhone = await getImage({ src: androidWallet, widths: phoneWidths, sizes: heroPhoneSizes });
 ---
 
@@ -146,7 +146,8 @@ const heroPhone = await getImage({ src: androidWallet, widths: phoneWidths, size
 
 <script>
   import { detectPlatform } from "../lib/platform";
-  // The wires draw themselves once, when most of a drawing is on screen.
+  // The wires draw themselves once, when a good part of a drawing is on
+  // screen: a phone on its side never shows most of the tall ones.
   // Without a script they are simply there.
   for (const wires of document.querySelectorAll<HTMLElement>("[data-wires]")) {
     if (wires.getBoundingClientRect().top <= window.innerHeight) continue;
@@ -157,7 +158,7 @@ const heroPhone = await getImage({ src: androidWallet, widths: phoneWidths, size
         wires.toggleAttribute("data-drawn", true);
         observer.disconnect();
       },
-      { threshold: 0.6 },
+      { threshold: 0.4 },
     ).observe(wires);
   }
 

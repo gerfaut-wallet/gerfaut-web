@@ -1,0 +1,43 @@
+---
+import Mark from "./Mark.astro";
+
+/** The falcon, and its wires to the four systems Gerfaut runs on, in the
+    order Android, Linux, macOS, Windows. The page puts four boxes in one
+    row under the wide drawing, two columns of them under the narrow one. */
+interface Props {
+  slots: readonly string[];
+}
+
+const { slots } = Astro.props;
+
+// Four columns and three gaps of 16px in a drawing 1152 wide: each wire
+// lands on the middle of its own.
+const middle = (i: number) => 138 + i * 292;
+---
+
+<span class="imports-node"><Mark class="h-auto w-10" /></span>
+<svg
+  class="wire wire-mine systems-wire systems-fan"
+  viewBox="0 0 1152 96"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  {
+    slots.map((slot, i) => (
+      <path data-wire={slot} pathLength="1" d={`M576 0C576 56 ${middle(i)} 40 ${middle(i)} 96`} />
+    ))
+  }
+</svg>
+{/* On a small screen, two columns and a gap of 8px. */}
+<svg
+  class="wire wire-mine systems-wire systems-split"
+  viewBox="0 0 358 56"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  {
+    [87.5, 270.5].map((x, i) => (
+      <path data-column={i} pathLength="1" d={`M179 0C179 34 ${x} 20 ${x} 56`} />
+    ))
+  }
+</svg>

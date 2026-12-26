@@ -1,6 +1,7 @@
 ---
 /** The home screen of a phone, with the balance widget of the app on it,
-    its amounts turned on. */
+    its amounts turned on. The widget is tall enough for its four rows, so
+    the amounts add up to the total. */
 interface Props {
   wallets: readonly { name: string; amount: string }[];
 }
@@ -15,15 +16,16 @@ const { wallets } = Astro.props;
 >
   <p class="home-clock">08:30</p>
   <div class="home-widget">
-    <p class="app-label">Balance</p>
-    <p class="home-total">1.21508864 <span class="text-sm font-normal text-muted">BTC</span></p>
+    <p class="app-label uppercase">Balance</p>
+    <p class="home-total">1.21508864 BTC</p>
     {
       wallets.map(({ name, amount }) => (
         <p class="home-line">
-          <span class="text-muted">{name}</span>
-          <span class="tabular-nums">{amount}</span>
+          <span class="home-name">{name}</span>
+          <span>{amount} BTC</span>
         </p>
       ))
     }
+    <p class="home-synced">Synced just now</p>
   </div>
 </div>

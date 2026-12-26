@@ -1,24 +1,24 @@
 ---
 import Mark from "../Mark.astro";
 
-/** A notification of the app, in its own words: the wallet, then what
-    happened to it. */
+/** A notification of the app as Android shows it: the wallet and how long
+    ago, then what happened to it. */
 interface Props {
-  time: string;
+  age: string;
   wallet: string;
   text: string;
 }
 
-const { time, wallet, text } = Astro.props;
+const { age, wallet, text } = Astro.props;
 ---
 
 <div class="app-notification">
   <span class="app-notification-mark"><Mark class="h-auto w-5" /></span>
   <div class="min-w-0">
-    <p class="app-label flex justify-between gap-3">
-      <span>Gerfaut</span><span class="tabular-nums">{time}</span>
+    <p>
+      <span class="font-medium">{wallet}</span>
+      <span class="text-muted">&bull; {age}</span>
     </p>
-    <p class="mt-1 font-medium">{wallet}</p>
     <p class="tabular-nums">{text}</p>
   </div>
 </div>

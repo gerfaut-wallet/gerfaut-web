@@ -61,30 +61,96 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
-.imports-turn {
-  width: 2px;
-  height: 40px;
-}
 @media (max-width: 1023px) {
   .imports-wire {
     display: none;
   }
 }
-@media (min-width: 640px) and (max-width: 1023px) {
-    .imports-to {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .imports-from {
+@media (max-width: 1023px) {
+  .imports {
     max-width: 440px;
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: auto;
+  }
+  .imports .imports-from {
+    padding: 6px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .imports-from > li {
+    min-height: 40px;
+    align-content: center;
+    align-items: center;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  .imports-gather,
+  .imports-spread {
+    width: 100%;
+    height: 56px;
+  }
+  /* The last two wires go on between the cards. */
+  .imports-spread {
+    height: 168px;
+    margin-bottom: -120px;
+  }
+  .imports-gather path,
+  .imports-spread path {
+    vector-effect: non-scaling-stroke;
+  }
+  .imports > .imports-node {
+    width: 64px;
+    height: 64px;
+  }
+  .imports-to {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 6%;
+  }
+  .imports-to > li {
+    height: auto;
+    min-height: 72px;
+    padding-inline: 12px;
+    overflow-wrap: anywhere;
+  }
+  .imports-amount {
+    font-size: 1.0625rem;
+  }
+}
+@media (max-width: 359px) {
+  .imports .imports-from {
+    --text-data: 0.75rem;
+    padding-inline: 10px;
+  }
+  .imports-from > li {
+    gap: 0 8px;
+    font-size: 0.875rem;
+  }
+  .imports-to > li {
+    padding-inline: 8px;
+    font-size: 0.875rem;
+  }
+  .imports-to > li > :first-child {
+    gap: 6px;
+  }
+  .imports-amount {
+    --text-sm: 0.75rem;
+    font-size: 0.9375rem;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .imports {
+    max-width: 560px;
   }
 }
 @media (min-width: 1024px) {
+  .imports-gather,
+  .imports-spread {
+    display: none;
+  }
   .imports {
     grid-template-columns: minmax(0, 1fr) 160px 80px 160px minmax(0, 1fr);
     align-items: center;
-  }
-  .imports-turn {
-    display: none;
   }
   .imports-wire {
     width: 160px;
@@ -101,14 +167,23 @@
 /* The wires draw themselves once, when they come on screen. */
 @media (prefers-reduced-motion: no-preference) {
   [data-wait] .imports-wire path,
-  [data-wait] .systems-wire path {
+  [data-wait] .systems-fan path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
   }
   [data-drawn] .imports-wire path,
-  [data-drawn] .systems-wire path {
+  [data-drawn] .systems-fan path {
     stroke-dashoffset: 0;
     transition: stroke-dashoffset var(--motion-slow) var(--ease-out-toundra);
+  }
+  /* A drawing stretched to the width of the screen cannot be dashed: its
+     dashes would be measured on the screen. It uncovers downwards. */
+  [data-wait] :is(.imports-gather, .imports-spread, .systems-split) {
+    clip-path: inset(-2px -2px 100%);
+  }
+  [data-drawn] :is(.imports-gather, .imports-spread, .systems-split) {
+    clip-path: inset(-2px);
+    transition: clip-path var(--motion-slow) var(--ease-out-toundra);
   }
   [data-wait] > ul::before,
   [data-wait] li::before {
@@ -119,6 +194,7 @@
     opacity: 1;
     transition: opacity var(--motion-slow) var(--ease-out-toundra);
   }
+  [data-drawn] .imports-spread,
   [data-drawn] .imports-node ~ .imports-wire path {
     transition-delay: var(--motion-slow);
   }
@@ -229,50 +305,77 @@
   font-weight: 500;
   line-height: 1.45;
 }
-.policy-key {
+.policy-path {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
+  gap: 4px 12px;
   padding-block: 16px;
   border-top: 1px solid var(--color-border);
-  font-weight: 500;
 }
-.policy-key:last-child {
-  padding-bottom: 0;
-}
-.policy-wait {
+.policy-who {
   width: 100%;
-  height: 4px;
-  margin-top: 6px;
-  border-radius: 2px;
-  fill: var(--color-sunken);
 }
-.policy-done {
+/* The coin that opens first, on the wash the app gives it. */
+.policy-next {
+  display: grid;
+  gap: 8px;
+  padding: 12px 24px;
+  margin: 0 -24px -24px;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: var(--color-background);
+  font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+.policy-ends {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  color: var(--color-muted);
+}
+.wait-ruler {
+  display: block;
+  width: 100%;
+  height: 14px;
+  overflow: visible;
+  fill: var(--color-text);
+}
+.wait-left {
   fill: var(--color-muted);
 }
 
 /* The server in use, and its state. */
 .backend {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
   align-content: center;
-  align-items: center;
-  gap: 20px 14px;
-  padding: 24px;
+  padding: 8px 24px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
-.backend-state {
-  display: flex;
-  grid-column: 1 / -1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 16px;
+.backend-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  padding-block: 16px;
+}
+.backend-row + .backend-row {
   border-top: 1px solid var(--color-border);
+}
+.backend-row > svg {
+  margin-top: 2px;
+}
+.backend-on {
+  color: var(--color-confirmed);
+}
+.backend-more {
+  grid-column: 2;
+  color: var(--color-muted);
+  font-size: var(--text-body-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .backup-note {
@@ -333,7 +436,7 @@
 .release .code-copy {
   margin: 0 0 4px;
 }
-.release .code-block {
+.tile .code-block {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
 }

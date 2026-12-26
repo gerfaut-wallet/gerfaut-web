@@ -5,7 +5,10 @@ import Icon from "../Icon.astro";
     the left, what goes out on the right, the fee below. In a narrow
     place it reads from top to bottom. */
 interface Branch {
+  /** Its ends, ten characters and six; `short`, six and four, is what the
+      app writes when the diagram is narrow. */
   id: string;
+  short: string;
   amount: string;
   /** Belongs to the wallet on screen. */
   mine?: boolean;
@@ -24,7 +27,7 @@ const { input, outputs, fee, label } = Astro.props;
   <div class="flow-inner">
     <div class:list={["flow-box flow-in", input.mine && "flow-mine"]}>
       <Icon name={input.mine ? "wallet" : "arrow-up-right"} size={14} />
-      <span class="flow-id">{input.id}{input.mine && <span class="flow-yours">Yours</span>}</span>
+      <span class="flow-id"><span class="flow-long">{input.id}</span><span class="flow-short">{input.short}</span>{input.mine && <span class="flow-yours">Yours</span>}</span>
       <span class="flow-amount">{input.amount} BTC</span>
     </div>
     <svg class="flow-wire flow-wire-in" viewBox="0 0 56 144" aria-hidden="true">
@@ -49,14 +52,14 @@ const { input, outputs, fee, label } = Astro.props;
         outputs.map((output) => (
           <div class:list={["flow-box", output.mine && "flow-mine"]}>
             <Icon name={output.mine ? "arrow-down-left" : "arrow-up-right"} size={14} />
-            <span class="flow-id"><span class="flow-address">{output.id}</span>{output.mine && <span class="flow-yours">Yours</span>}</span>
+            <span class="flow-id"><span class="flow-address"><span class="flow-long">{output.id}</span><span class="flow-short">{output.short}</span></span>{output.mine && <span class="flow-yours">Yours</span>}</span>
             <span class="flow-amount">{output.amount} BTC</span>
           </div>
         ))
       }
     </div>
     <div class="flow-box flow-fee">
-      <span class="app-label">Fee</span>
+      <span class="app-label uppercase">Fee</span>
       <span class="flow-amount">{fee} BTC</span>
     </div>
   </div>

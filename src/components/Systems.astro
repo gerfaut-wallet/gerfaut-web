@@ -1,46 +1,25 @@
 ---
+import Fan from "./Fan.astro";
 import Icon from "./Icon.astro";
-import Mark from "./Mark.astro";
 
 /** The drawing of the imports, the other way round: from the falcon to the
     systems Gerfaut runs on, each a way to its files. */
 const systems = [
-  { slot: "android", name: "Android", icon: "smartphone", files: ".apk" },
-  { slot: "linux", name: "Linux", icon: "square-terminal", files: ".AppImage, .deb, .rpm" },
-  { slot: "macos", name: "macOS", icon: "laptop", files: ".app in a .zip" },
-  { slot: "windows", name: "Windows", icon: "monitor", files: ".exe installer" },
+  { slot: "android", name: "Android", files: ".apk" },
+  { slot: "linux", name: "Linux", files: ".AppImage, .deb, .rpm" },
+  { slot: "macos", name: "macOS", files: ".app in a .zip" },
+  { slot: "windows", name: "Windows", files: ".exe installer" },
 ] as const;
-
-// Four columns and three gaps of 16px in a drawing 1152 wide: each wire
-// lands on the middle of its own.
-const middle = (i: number) => 138 + i * 292;
 ---
 
 <div class="systems" data-wires>
-  <span class="imports-node"><Mark class="h-auto w-10" /></span>
-  <svg
-    class="wire wire-mine systems-wire systems-fan"
-    viewBox="0 0 1152 96"
-    preserveAspectRatio="none"
-    aria-hidden="true"
-  >
-    {systems.map((_, i) => <path pathLength="1" d={`M576 0C576 56 ${middle(i)} 40 ${middle(i)} 96`} />)}
-  </svg>
-  {/* On a phone, two columns and a gap of 8px. */}
-  <svg
-    class="wire wire-mine systems-wire systems-split"
-    viewBox="0 0 358 56"
-    preserveAspectRatio="none"
-    aria-hidden="true"
-  >
-    {[87.5, 270.5].map((x) => <path pathLength="1" d={`M179 0C179 34 ${x} 20 ${x} 56`} />)}
-  </svg>
+  <Fan slots={systems.map((system) => system.slot)} />
   <ul aria-label="Gerfaut runs on">
     {
       systems.map((system) => (
         <li>
           <a href={`/download#${system.slot}`}>
-            <Icon name={system.icon} size={20} />
+            <Icon name={system.slot} size={20} />
             <span class="font-display text-lg font-semibold">{system.name}</span>
             <span class="text-sm text-muted">{system.files}</span>
           </a>

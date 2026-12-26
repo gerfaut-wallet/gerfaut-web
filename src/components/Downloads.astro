@@ -1,0 +1,221 @@
+---
+import Fan from "./Fan.astro";
+import Icon from "./Icon.astro";
+import Badge from "./ui/Badge.astro";
+import Button from "./ui/Button.astro";
+import { systems, type Slot } from "../lib/files";
+import { ownerUrl, repoUrl } from "../lib/github";
+
+/** The button for the visitor's system, then the drawing that closes the
+    home page with the files in it: the falcon, and a card per system. A
+    card holds one panel per state. "elsewhere" is the one in the page: it
+    serves without a script, and when GitHub gives no usable answer. */
+const cards: { slot: Slot; name: string; formats: string; trouble: string }[] = [
+  { slot: "android", name: "Android", formats: ".apk", trouble: "If Android blocks it" },
+  { slot: "linux", name: "Linux", formats: ".AppImage, .deb, .rpm", trouble: "If it does not open" },
+  { slot: "macos", name: "macOS", formats: ".app in a .zip", trouble: "If macOS blocks it" },
+  { slot: "windows", name: "Windows", formats: ".exe installer", trouble: "If Windows blocks it" },
+];
+---
+
+<div class="rise rise-2 take">
+  <p class="text-lg text-muted" data-take-choose>Choose your system.</p>
+  <div data-take hidden>
+    <Button href="#files" size="wide" icon="download" data-take-file>Download</Button>
+    <p class="mt-3 text-sm text-muted tabular-nums" data-take-note></p>
+  </div>
+</div>
+
+<div class="downloads" id="files" data-downloads>
+  <Fan slots={cards.map((card) => card.slot)} />
+  <ul>
+    {
+      cards.map(({ slot, name, formats, trouble }) => (
+        <li class="files" data-platform={slot}>
+          <div class="files-head">
+            <Icon name={slot} size={20} />
+            <h2>{name}</h2>
+            <Badge data-platform-current hidden>Your system</Badge>
+            <p data-release-version>{formats}</p>
+          </div>
+          <div class="files-body" data-release={slot} aria-live="polite">
+            {/* As tall as the list that takes its place. */}
+            <div data-state="loading" hidden>
+              <p class="sr-only">Checking the latest release&hellip;</p>
+              {systems[slot].kinds.map(() => <div class="file-row file-wait" />)}
+            </div>
+            <a class="file-row" data-state="empty" data-button="Follow on GitHub" href={ownerUrl} hidden>
+              <span class="file-name">No release yet</span>
+              <Icon name="arrow-up-right" size={16} />
+              <span class="file-hint">Follow the project on GitHub</span>
+            </a>
+            <a
+              class="file-row"
+              data-state="missing"
+              data-button={`Earlier ${name} files`}
+              href={repoUrl(systems[slot].repo, "releases")}
+              hidden
+            >
+              <span class="file-name">
+                Not in <span data-missing-version>this release</span>
+              </span>
+              <Icon name="arrow-up-right" size={16} />
+              <span class="file-hint">Earlier {name} files on GitHub</span>
+            </a>
+            <a class="file-row" data-state="elsewhere" data-button="Open the release page" href={repoUrl(systems[slot].repo, "releases/latest")}>
+              <span class="file-name">Files on GitHub</span>
+              <Icon name="arrow-up-right" size={16} />
+              <span class="file-hint">On the release page</span>
+            </a>
+            <ul data-state="list" hidden />
+          </div>
+          <Button href={`#open-${slot}`} variant="quiet" icon="arrow-down" class="files-trouble">
+            {trouble}
+          </Button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+<template id="download-icon"><Icon name="download" size={16} /></template>
+
+<script>
+  import { filesFor, latest, systems, versionFacts, type File, type Latest, type Slot } from "../lib/files";
+  import { detectPlatform } from "../lib/platform";
+
+  const cardOf = (slot: string) => document.querySelector<HTMLElement>(`[data-platform="${slot}"]`);
+  const nameOf = (slot: string) => cardOf(slot)?.querySelector("h2")?.textContent ?? "";
+
+  // The arrow of a file, drawn once in the page: the script copies it.
+  const arrow = document.querySelector<HTMLTemplateElement>("#download-icon")?.content.firstElementChild;
+
+  function span(className: string, text: string) {
+    const element = document.createElement("span");
+    element.className = className;
+    element.textContent = text;
+    return element;
+  }
+
+  // Short facts on one line, a dot between two of them. A line too long
+  // is cut after a dot, never inside a fact.
+  function facts(words: string[]) {
+    return words.flatMap((word, i) => [
+      ...(i > 0 ? [span("sep", "·"), document.createElement("wbr")] : []),
+      span("whitespace-nowrap", word),
+    ]);
+  }
+
+  function row(slot: Slot, file: File): HTMLLIElement {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = file.href;
+    link.className = "file-row";
+    link.append(span("file-name", file.label));
+    if (arrow) link.append(arrow.cloneNode(true));
+    link.append(" ", span("file-hint", file.hint), " ", span("file-size", file.size));
+    // Read out of its card, a link still names its system.
+    link.append(span("sr-only", ` for ${nameOf(slot)}`));
+    item.append(link);
+    return item;
+  }
+
+  function setState(slot: Slot, state: string) {
+    for (const panel of cardOf(slot)?.querySelectorAll<HTMLElement>("[data-state]") ?? []) {
+      panel.hidden = panel.dataset.state !== state;
+    }
+  }
+
+  // The visitor's system, and the first file and the version of each.
+  // Both arrive on their own, so each redraws the button.
+  let mine: Slot | undefined;
+  let asked = false;
+  const first = new Map<Slot, File>();
+  const versions = new Map<Slot, string[]>();
+
+  function offer() {
+    const block = document.querySelector<HTMLElement>("[data-take]");
+    const button = block?.querySelector<HTMLAnchorElement>("[data-take-file]");
+    const note = block?.querySelector<HTMLElement>("[data-take-note]");
+    const label = button?.querySelector("span");
+    if (!mine || !block || !button || !note || !label) return;
+    const file = first.get(mine);
+    // Without a file, the button goes where the card goes, and says so.
+    const panel = asked ? cardOf(mine)?.querySelector<HTMLAnchorElement>("a[data-state]:not([hidden])") : null;
+    label.textContent = panel?.dataset.button ?? `Download for ${nameOf(mine)}`;
+    const sign = panel?.querySelector("svg")?.cloneNode(true);
+    if (sign) {
+      button.querySelector("svg")?.remove();
+      button.append(sign);
+    }
+    button.href = file?.href ?? panel?.href ?? "#files";
+    if (file) note.replaceChildren(...facts([file.label, file.size, ...(versions.get(mine) ?? [])]));
+    else note.textContent = asked ? (panel?.querySelector(".file-name")?.textContent ?? "") : "Checking the latest release…";
+    block.hidden = false;
+    document.querySelector("[data-take-choose]")?.toggleAttribute("hidden", true);
+  }
+
+  function render(slot: Slot, release: Latest) {
+    if (release === "none" || release === "error") {
+      setState(slot, release === "none" ? "empty" : "elsewhere");
+      return;
+    }
+    const files = filesFor(slot, release);
+    if (files === "missing") {
+      const version = cardOf(slot)?.querySelector("[data-missing-version]");
+      if (version) version.textContent = release.tag_name;
+    }
+    if (typeof files === "string") {
+      setState(slot, files);
+      return;
+    }
+    const version = cardOf(slot)?.querySelector("[data-release-version]");
+    const { processor } = systems[slot];
+    version?.replaceChildren(...facts([release.tag_name, ...(processor ? [processor] : [])]));
+    cardOf(slot)?.querySelector('[data-state="list"]')?.replaceChildren(...files.map((file) => row(slot, file)));
+    setState(slot, "list");
+    versions.set(slot, versionFacts(release));
+    if (files[0]) first.set(slot, files[0]);
+  }
+
+  async function load() {
+    const slots: Slot[] = ["android", "linux", "macos", "windows"];
+    for (const slot of slots) setState(slot, "loading");
+    const [desktop, mobile] = await Promise.all([latest("gerfaut-desktop"), latest("gerfaut-mobile")]);
+    for (const slot of slots) render(slot, slot === "android" ? mobile : desktop);
+    asked = true;
+    offer();
+  }
+
+  // The system the page is about: its wire lights up, its card takes the
+  // border, and what may stop its first launch turns to night.
+  function choose(slot: Slot) {
+    mine = slot;
+    cardOf(slot)?.toggleAttribute("data-mine", true);
+    document.querySelector("[data-downloads]")?.toggleAttribute("data-chosen", true);
+    const wire = document.querySelector(`[data-wire="${slot}"]`);
+    wire?.toggleAttribute("data-mine", true);
+    // Last drawn, so that no other wire crosses it.
+    wire?.parentElement?.append(wire);
+    // The checksums of its app, and the command that reads them there.
+    document.querySelector(`[data-sums="${systems[slot].repo}"]`)?.toggleAttribute("data-mine", true);
+    const checks = [...document.querySelectorAll<HTMLElement>("[data-check]")];
+    if (checks.some((check) => check.dataset.check === slot)) {
+      for (const check of checks) check.hidden = check.dataset.check !== slot;
+    }
+    document.getElementById(`open-${slot}`)?.classList.add("dark-island");
+    offer();
+  }
+
+  // The address names a system when the home page sent the visitor here:
+  // no element carries it, so the page still opens on its button.
+  // Otherwise the browser tells, and only then is a card "Your system".
+  const named = window.location.hash.slice(1);
+  if (cardOf(CSS.escape(named))) choose(named as Slot);
+  detectPlatform().then((detected) => {
+    if (!detected) return;
+    cardOf(detected.slot)?.querySelector("[data-platform-current]")?.removeAttribute("hidden");
+    if (!mine) choose(detected.slot);
+  });
+
+  load();
+</script>
