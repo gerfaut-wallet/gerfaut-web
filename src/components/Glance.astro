@@ -7,6 +7,7 @@ import HomeScreen from "./app/HomeScreen.astro";
 import Notification from "./app/Notification.astro";
 import Pill from "./app/Pill.astro";
 import Qr from "./app/Qr.astro";
+import WaitRuler from "./app/WaitRuler.astro";
 
 /** The features on one grid: a title and a sentence each, then the piece of
     the app it is about, large enough to be read. The first line of the
@@ -30,21 +31,21 @@ const { wallets } = Astro.props;
     <div
       class="night"
       role="img"
-      aria-label="Two notifications: at 03:47, Cold storage received 0.09997565 BTC, pending; at 04:01, the same payment, confirmed"
+      aria-label="Two notifications at 04:01: Cold storage received 0.09997565 BTC, confirmed, just now; Savings received 0.01250000 BTC, pending, 12 minutes ago"
     >
       <div>
         <p class="night-clock">04:01</p>
         <p class="mt-2 text-muted">Thursday, September 3</p>
       </div>
       <Notification
-        time="04:01"
+        age="now"
         wallet="Cold storage"
-        text={"Received 0.09997565\u00a0BTC\u00a0· confirmed"}
+        text={"Received 0.09997565\u00a0BTC ·\u00a0confirmed"}
       />
       <Notification
-        time="03:47"
-        wallet="Cold storage"
-        text={"Received 0.09997565\u00a0BTC\u00a0· pending"}
+        age="12m"
+        wallet="Savings"
+        text={"Received 0.01250000\u00a0BTC ·\u00a0pending"}
       />
     </div>
   </li>
@@ -59,16 +60,23 @@ const { wallets } = Astro.props;
       <p class="policy-read">
         Key A signs. A recovery key can spend once a coin has waited about 1 year.
       </p>
-      <p class="policy-key">
-        <span>Key A</span><Pill tone="confirmed" icon="check">Spendable now</Pill>
-      </p>
-      <div class="policy-key">
-        <span>Recovery key</span><Pill tone="neutral" icon="clock">In 147 days</Pill>
-        <svg class="policy-wait" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
-          <rect width="100" height="4"></rect>
-          <rect class="policy-done" width="60" height="4"></rect>
-        </svg>
-        <span class="text-sm text-muted">Opens on Jan 28, 2027</span>
+      <div class="policy-path">
+        <p class="app-label uppercase">Primary</p>
+        <Pill tone="confirmed" icon="check">Spendable now</Pill>
+        <p class="policy-who">Key A</p>
+      </div>
+      <div class="policy-path">
+        <p class="app-label uppercase">Recovery</p>
+        <Pill tone="neutral" icon="clock">0 of 1 coin unlocked</Pill>
+        <p class="policy-who">Key B and a wait of 52&nbsp;560 blocks</p>
+      </div>
+      <div class="policy-next">
+        <p class="font-medium">
+          <span class="app-label mr-2 uppercase">Next coin</span>
+          <span class="whitespace-nowrap">21&nbsp;165 blocks ≈ 147 days</span>
+        </p>
+        <WaitRuler progress={0.6} />
+        <p class="policy-ends"><span>60% of the wait</span><span>Around May 22, 2027</span></p>
       </div>
     </div>
   </li>
@@ -82,19 +90,22 @@ const { wallets } = Astro.props;
       </p>
     </div>
     <div class="backend">
-      <Icon name="server" class="text-muted" />
-      <div class="min-w-0">
+      <div class="backend-row">
+        <Icon name="server" class="text-muted" />
         <p class="font-medium">My own Electrum server</p>
-        <p class="font-data text-data text-muted">umbrel7x…q4ad.onion</p>
       </div>
-      <p class="backend-state">
-        <span>Connected</span>
-        <Pill tone="confirmed" icon="onion">Tor on</Pill>
-      </p>
-      <p class="backend-state">
-        <span class="text-muted">Who sees your addresses</span>
-        <span class="font-medium whitespace-nowrap">Only you</span>
-      </p>
+      <div class="backend-row">
+        <Icon name="circle-check" class="backend-on" />
+        <p class="font-medium">
+          Connected to <span class="font-data text-data whitespace-nowrap">umbrel7x…q4ad.onion</span>
+        </p>
+        <p class="backend-more">Block 966&nbsp;997 · Fulcrum 2.1.3 · through Tor · 840&nbsp;ms</p>
+      </div>
+      <div class="backend-row">
+        <Icon name="shield-check" class="backend-on" />
+        <p class="font-medium">Tor on</p>
+        <p class="backend-more">Connections go through the <span class="whitespace-nowrap">built-in</span> Tor.</p>
+      </div>
     </div>
   </li>
 
@@ -108,10 +119,10 @@ const { wallets } = Astro.props;
     </div>
     <Flow
       label="The diagram of a transaction: 0.31284406 BTC comes in, 0.09997565 BTC goes to this wallet, 0.21285316 BTC goes elsewhere, and the fee is 0.00001525 BTC"
-      input={{ id: "725309…0e47:1", amount: "0.31284406" }}
+      input={{ id: "7253092ef6…c70e47:1", short: "725309…0e47:1", amount: "0.31284406" }}
       outputs={[
-        { id: "bc1qen…grrd", amount: "0.21285316" },
-        { id: "bc1qcr…6fyu", amount: "0.09997565", mine: true },
+        { id: "bc1qene8fh…7kgrrd", short: "bc1qen…grrd", amount: "0.21285316" },
+        { id: "bc1qcr8te4…306fyu", short: "bc1qcr…6fyu", amount: "0.09997565", mine: true },
       ]}
       fee="0.00001525"
     />
