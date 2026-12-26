@@ -1,10 +1,11 @@
 ---
-import { readFileSync } from "node:fs";
 import { Image, getImage } from "astro:assets";
 import Icon from "../components/Icon.astro";
 import Glance from "../components/Glance.astro";
 import Imports from "../components/Imports.astro";
 import Phone from "../components/Phone.astro";
+import Release from "../components/Release.astro";
+import Systems from "../components/Systems.astro";
 import Viewer from "../components/Viewer.astro";
 import Base from "../layouts/Base.astro";
 import Button from "../components/ui/Button.astro";
@@ -23,12 +24,6 @@ const wallets = [
   { icon: "landmark", name: "Inheritance", amount: "0.13765419" },
 ] as const;
 
-const sourceFacts = [
-  "Open source under AGPL-3.0",
-  "Every release built by GitHub Actions from its tag",
-  "Every release ships a SHA256SUMS file signed with minisign",
-] as const;
-
 // The window of the hero in full, for the screens that show it smaller.
 const heroFull = await getImage({ src: hero, width: hero.width, quality: 90 });
 
@@ -36,11 +31,6 @@ const heroFull = await getImage({ src: hero, width: hero.width, quality: 90 });
 // page: fetched at once there, and only there.
 const heroPhoneSizes = "(min-width: 768px) 208px, 244px";
 const heroPhone = await getImage({ src: androidWallet, widths: phoneWidths, sizes: heroPhoneSizes });
-
-// The terminal shows the latest desktop release, the one the apps read.
-const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json", "utf8")) as {
-  tag_name: string;
-};
 ---
 
 <Base
@@ -134,67 +124,26 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
         <Glance wallets={wallets} />
       </div>
     </section>
+    <section class="section" aria-labelledby="source-heading">
+      <div class="site-container">
+        <h2 id="source-heading" class="section-title two-tone">
+          Read the code.
+          <span>Check every file.</span>
+        </h2>
+        <Release />
+      </div>
+    </section>
   </div>
 
-  <section class="dark-island pt-16 pb-10 md:pt-24 md:pb-14" aria-labelledby="source-heading">
-    <div class="site-container beside items-center">
-      <div class="max-w-lg">
-        <h2 id="source-heading" class="section-title">
-          Read the code. Check every file.
-        </h2>
-        <ul class="mt-6 grid gap-3 text-muted">
-          {
-            sourceFacts.map((fact) => <li>{fact}</li>)
-          }
-        </ul>
-        <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
-          <Button href={ownerUrl} icon="github" external>
-            Read the code on GitHub
-          </Button>
-          <Button href="/download#verify" variant="quiet" icon="shield-check">
-            Verify a download
-          </Button>
-        </div>
-      </div>
-      <pre class="terminal" role="group" aria-label="The commands that check a release" data-terminal><code><span class="prompt">$</span> minisign -Vm SHA256SUMS \
-    -P <span class="key">RWTz3c4gUmglCX5Uvjthigz1ts3TS3ZSdhRNpFgOJRW/Wr4XjGlqTR3O</span>
-<span class="out">Signature and comment signature verified</span>
-<span class="out">Trusted comment: Gerfaut {tag}</span>
-<span class="prompt">$</span> sha256sum --check SHA256SUMS --ignore-missing
-<span class="out">Gerfaut_{tag.slice(1)}_amd64.AppImage: OK</span></code></pre>
-    </div>
-  </section>
-
-  <section class="dark-island pt-14 pb-20 md:pt-20 md:pb-28" aria-labelledby="cta-heading">
+  <section class="dark-island pt-16 pb-20 md:pt-24 md:pb-28" aria-labelledby="cta-heading">
     <div class="site-container text-center">
-      {/* The wallets of the pictures above, as the app lists them: a
-          picture too, drawn here. */}
-      <ul class="wallet-list mx-auto mb-10" aria-hidden="true">
-        {
-          wallets.map((wallet) => (
-            <li>
-              <Icon name={wallet.icon} size={18} />
-              <span class="font-medium">{wallet.name}</span>
-              <span class="ml-auto tabular-nums">
-                {wallet.amount} <span class="text-muted">BTC</span>
-              </span>
-            </li>
-          ))
-        }
-      </ul>
       <h2 id="cta-heading" class="hero-title mx-auto max-w-3xl">
         Your cold storage deserves a watcher.
       </h2>
-      <div class="mt-8 flex flex-col items-center gap-3">
-        <Button href="/download" size="wide" icon="download" data-os-download>
-          Download Gerfaut
-        </Button>
-        <p class="text-sm text-muted">
-          Android <span class="sep" aria-hidden="true">&middot;</span> Linux
-          <span class="sep" aria-hidden="true">&middot;</span> macOS
-          <span class="sep" aria-hidden="true">&middot;</span> Windows
-        </p>
-      </div>
+      <Button href="/download" size="wide" icon="download" class="mt-8" data-os-download>
+        Download Gerfaut
+      </Button>
+      <Systems />
     </div>
   </section>
   <Viewer />
@@ -202,30 +151,19 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
 
 <script>
   import { detectPlatform } from "../lib/platform";
-  // The wires of the imports draw themselves once, when most of them are
-  // on screen. Without a script they are simply there.
-  const imports = document.querySelector<HTMLElement>("[data-imports]");
-  if (imports && imports.getBoundingClientRect().top > window.innerHeight) {
-    imports.toggleAttribute("data-wait", true);
+  // The wires draw themselves once, when most of a drawing is on screen.
+  // Without a script they are simply there.
+  for (const wires of document.querySelectorAll<HTMLElement>("[data-wires]")) {
+    if (wires.getBoundingClientRect().top <= window.innerHeight) continue;
+    wires.toggleAttribute("data-wait", true);
     new IntersectionObserver(
       (entries, observer) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
-        imports.toggleAttribute("data-drawn", true);
+        wires.toggleAttribute("data-drawn", true);
         observer.disconnect();
       },
       { threshold: 0.6 },
-    ).observe(imports);
-  }
-
-  // The terminal is a stop of the keyboard only where it scrolls.
-  const terminal = document.querySelector<HTMLElement>("[data-terminal]");
-  if (terminal) {
-    const fit = new ResizeObserver(() => {
-      if (terminal.scrollWidth > terminal.clientWidth) terminal.tabIndex = 0;
-      else terminal.removeAttribute("tabindex");
-    });
-    fit.observe(terminal);
-    fit.observe(terminal.firstElementChild!);
+    ).observe(wires);
   }
 
   // The download buttons point at the card of the visitor's system on

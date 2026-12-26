@@ -1,0 +1,115 @@
+---
+import Button from "./ui/Button.astro";
+import CodeBlock from "./CodeBlock.astro";
+import Fingerprint from "./Fingerprint.astro";
+import Icon from "./Icon.astro";
+import release from "../data/fingerprint.json";
+import { ownerUrl } from "../lib/github";
+import { checkFile, checkSignature } from "../lib/release";
+
+/** Where a release comes from and how to check a file of it, on the grid
+    of the features. The two fingerprints are real: the file of the release,
+    then the same file with a single byte changed. The switch works without
+    a script. */
+---
+
+<ul class="glance release">
+  <li class="tile tile-5">
+    <div class="tile-words">
+      <h3>Follow a release from its code</h3>
+      <p>
+        Every app is open source under AGPL-3.0. GitHub Actions builds each release from its tag,
+        the exact code of that version.
+      </p>
+    </div>
+    <div class="made">
+      <ol aria-label="How a release is made">
+        <li>
+          <Icon name="github" size={16} />
+          <span class="font-medium">Source code</span>
+          <span class="font-data text-data text-muted">tag {release.tag}</span>
+        </li>
+        <li>
+          <Icon name="boxes" size={16} />
+          <span class="font-medium">GitHub Actions</span>
+          <span class="text-sm text-muted">builds the files</span>
+        </li>
+        <li>
+          <Icon name="shield-check" size={16} />
+          <span class="font-medium">The author</span>
+          <span class="text-sm text-muted">signs the list</span>
+        </li>
+      </ol>
+      <Button href={ownerUrl} variant="quiet" icon="github" external class="justify-self-start">
+        Read the code on GitHub
+      </Button>
+    </div>
+  </li>
+
+  <li class="tile tile-7">
+    <div class="tile-words">
+      <h3>Spot a single changed byte</h3>
+      <p>
+        The author signs a list with the fingerprint of every file. If yours is different, it is
+        not the file they published.
+      </p>
+    </div>
+    <div class="compare">
+      <p class="compare-file">
+        <Icon name="file-text" size={16} class="text-muted" />
+        <span class="font-data text-data">{release.file}</span>
+      </p>
+      <p class="compare-name">Fingerprint the author published</p>
+      <Fingerprint value={release.sha256} />
+      <input type="checkbox" role="switch" id="one-byte" class="switch" autocomplete="off" />
+      <label for="one-byte">
+        <span>
+          Change one byte <span class="whitespace-nowrap text-muted">of {release.bytes.toLocaleString("en-US")}</span>
+        </span>
+      </label>
+      <div class="compare-name">
+        Fingerprint of your file
+        <p role="status">
+          <span class="app-pill app-pill-neutral when-same"><Icon name="check" size={12} />Same</span>
+          <span class="app-pill app-pill-alert when-changed"><Icon name="x" size={12} />Different</span>
+        </p>
+      </div>
+      <div class="compare-yours">
+        <Fingerprint value={release.sha256} class="when-same" />
+        <Fingerprint value={release.oneByteChanged} class="when-changed" />
+      </div>
+    </div>
+  </li>
+
+  <li class="tile tile-12">
+    <div class="tile-words">
+      <h3>Check yours in two commands</h3>
+      <p>
+        The list is a file named SHA256SUMS, signed with a tool called minisign. The commands
+        shown are for Linux.
+      </p>
+      <Button href="/download#verify" icon="shield-check" class="mt-6">Verify a download</Button>
+    </div>
+    <div class="commands">
+      <div>
+        <h4>Did the author sign the list?</h4>
+        <CodeBlock text={checkSignature} label="the minisign command" />
+        <p class="command-says">
+          <Icon name="check" size={14} />Signature and comment signature verified
+        </p>
+      </div>
+      <div>
+        <h4>Is your file on it?</h4>
+        <CodeBlock text={checkFile} label="the sha256sum command" />
+        <p class="command-says"><Icon name="check" size={14} />{release.file}: OK</p>
+      </div>
+      <p id="copy-said" class="sr-only" role="status"></p>
+    </div>
+  </li>
+</ul>
+
+<script>
+  import { startCopy } from "../lib/copy";
+
+  startCopy(document.getElementById("copy-said"));
+</script>

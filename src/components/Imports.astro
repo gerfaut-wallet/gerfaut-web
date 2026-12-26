@@ -27,7 +27,7 @@ const right = wallets.map((_, i) => 48 + i * 88);
 const wire = (from: number, to: number) => `M0 ${from}C80 ${from} 80 ${to} 160 ${to}`;
 ---
 
-<div class="imports" data-imports>
+<div class="imports" data-wires>
   <ul class="imports-from">
     {
       sources.map((source) => (

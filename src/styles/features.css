@@ -100,15 +100,17 @@
 
 /* The wires draw themselves once, when they come on screen. */
 @media (prefers-reduced-motion: no-preference) {
-  .imports[data-wait] .imports-wire path {
+  [data-wait] .imports-wire path,
+  [data-wait] .systems-wire path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
   }
-  .imports[data-drawn] .imports-wire path {
+  [data-drawn] .imports-wire path,
+  [data-drawn] .systems-wire path {
     stroke-dashoffset: 0;
     transition: stroke-dashoffset var(--motion-slow) var(--ease-out-toundra);
   }
-  .imports[data-drawn] .imports-node ~ .imports-wire path {
+  [data-drawn] .imports-node ~ .imports-wire path {
     transition-delay: var(--motion-slow);
   }
 }
@@ -171,19 +173,27 @@
   }
   .tile-7:nth-child(1),
   .tile-7:nth-child(4),
-  .tile:last-child {
+  .tile:last-child,
+  .release > .tile {
     grid-column: 1 / -1;
   }
 }
 @media (min-width: 1024px) {
-  .tile.tile-7 {
+  .glance > .tile-7 {
     grid-column: span 7;
   }
-  .tile.tile-5 {
+  .glance > .tile-5 {
     grid-column: span 5;
   }
   .tile.tile-4 {
     grid-column: span 4;
+  }
+  .glance > .tile-12 {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: none;
+    column-gap: 40px;
   }
 }
 
@@ -310,5 +320,257 @@
 }
 .tile-open li + li {
   border-top: 1px solid var(--color-border);
+}
+
+/* The way of a release, from its code to its signature. */
+.made {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 16px;
+}
+.made > ol {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.made li {
+  position: relative;
+  display: grid;
+  min-height: 64px;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.made li > :last-child {
+  text-align: right;
+}
+.made li > svg {
+  color: var(--color-muted);
+}
+.made li + li::before {
+  position: absolute;
+  bottom: calc(100% + 1px);
+  left: 50%;
+  width: 1.5px;
+  height: 24px;
+  background: var(--color-border);
+  content: "";
+}
+
+/* A file and its two fingerprints: the one the author published, and the
+   one of the visitor, which the switch changes by a byte. */
+.compare {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.compare > :not(.switch, label) {
+  grid-column: 1 / -1;
+}
+.compare-file {
+  display: flex;
+  margin-bottom: 8px;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.compare-name {
+  display: flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+}
+.compare > label {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 500;
+  cursor: pointer;
+}
+.fingerprint {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.fingerprint > [aria-hidden] {
+  padding-block: 5px;
+  border-radius: var(--radius-sm);
+  background: var(--color-sunken);
+  font-family: var(--font-data);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .fingerprint {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+.compare-yours {
+  display: grid;
+}
+.compare-yours > * {
+  grid-area: 1 / 1;
+}
+.compare-yours > .when-changed > [aria-hidden] {
+  background: var(--color-alert-surface);
+  color: var(--color-alert);
+}
+.when-changed,
+.switch:checked ~ * .when-same {
+  display: none;
+}
+.switch:checked ~ .compare-name .when-changed {
+  display: inline-flex;
+}
+.switch:checked ~ .compare-yours > .when-changed {
+  display: grid;
+}
+
+/* The switch of the app. */
+.switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  appearance: none;
+  border-radius: 9999px;
+  background: var(--color-muted);
+  cursor: pointer;
+  transition: background-color var(--motion-base) var(--ease-out-toundra);
+}
+.switch::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  transition: transform var(--motion-base) var(--ease-out-toundra);
+  content: "";
+}
+.switch:checked {
+  background: var(--color-primary);
+}
+.switch:checked::before {
+  transform: translateX(20px);
+}
+
+/* The two questions of a check: the command that asks, and its answer. */
+.commands {
+  display: grid;
+  align-content: center;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+@media (max-width: 639px) {
+  .commands,
+  .compare {
+    padding: 16px;
+  }
+}
+.commands > div + div {
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+.commands h4 {
+  font-weight: 500;
+}
+.command-says {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--color-muted);
+  font-family: var(--font-data);
+  font-size: var(--text-data);
+  line-height: var(--text-data--line-height);
+  overflow-wrap: anywhere;
+}
+.command-says > svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* From the falcon to the systems it runs on. */
+.systems {
+  display: grid;
+  margin-top: 56px;
+  justify-items: center;
+}
+.systems > ul {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.systems a {
+  display: grid;
+  height: 100%;
+  min-height: 112px;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  transition: background-color var(--motion-fast) var(--ease-out-toundra);
+}
+.systems a > svg {
+  margin-bottom: 4px;
+  color: var(--color-primary);
+}
+@media (hover: hover) {
+  .systems a:hover {
+    background: var(--color-sunken);
+  }
+}
+.systems-wire {
+  width: 100%;
+  height: 56px;
+}
+.systems-wire path {
+  vector-effect: non-scaling-stroke;
+}
+.systems-fan {
+  display: none;
+}
+@media (min-width: 768px) {
+  .systems > ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .systems-split {
+    display: none;
+  }
+  .systems-fan {
+    display: block;
+    height: 96px;
+  }
 }
 }

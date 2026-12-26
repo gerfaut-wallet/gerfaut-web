@@ -1,0 +1,16 @@
+---
+/** A SHA-256 fingerprint in groups of four characters. A screen reader
+    gets its first eight, enough to tell two of them apart. */
+interface Props {
+  value: string;
+  class?: string;
+}
+
+const { value, class: className } = Astro.props;
+const groups = value.match(/.{4}/g) ?? [];
+---
+
+<div class:list={["fingerprint", className]}>
+  <span class="sr-only">Starts with {value.slice(0, 8)}</span>
+  {groups.map((group) => <span aria-hidden="true">{group}</span>)}
+</div>
