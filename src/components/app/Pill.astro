@@ -1,0 +1,16 @@
+---
+import Icon from "../Icon.astro";
+
+/** A state of the app as a pill: a glyph, then the words. */
+interface Props {
+  tone: "confirmed" | "pending" | "neutral";
+  icon: "check" | "clock" | "onion";
+}
+
+const { tone, icon } = Astro.props;
+---
+
+<span class:list={["app-pill", `app-pill-${tone}`]}>
+  <Icon name={icon} size={12} />
+  <slot />
+</span>

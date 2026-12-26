@@ -1,0 +1,182 @@
+---
+import Button from "./ui/Button.astro";
+import Icon from "./Icon.astro";
+import Calculator from "./app/Calculator.astro";
+import Flow from "./app/Flow.astro";
+import HomeScreen from "./app/HomeScreen.astro";
+import Notification from "./app/Notification.astro";
+import Pill from "./app/Pill.astro";
+import Qr from "./app/Qr.astro";
+
+/** The features on one grid: a title and a sentence each, then the piece of
+    the app it is about, large enough to be read. The first line of the
+    history in the hero picture is the payment told here. */
+interface Props {
+  wallets: readonly { name: string; amount: string }[];
+}
+
+const { wallets } = Astro.props;
+---
+
+<ul class="glance">
+  <li class="tile tile-7 dark-island">
+    <div class="tile-words">
+      <h3>Know when your coins move</h3>
+      <p>
+        One notification when a payment shows up, another when it confirms. On Android, even
+        with Gerfaut closed.
+      </p>
+    </div>
+    <div
+      class="night"
+      role="img"
+      aria-label="Two notifications: at 03:47, Cold storage received 0.09997565 BTC, pending; at 04:01, the same payment, confirmed"
+    >
+      <div>
+        <p class="night-clock">04:01</p>
+        <p class="mt-2 text-muted">Thursday, September 3</p>
+      </div>
+      <Notification
+        time="04:01"
+        wallet="Cold storage"
+        text={"Received 0.09997565\u00a0BTC\u00a0· confirmed"}
+      />
+      <Notification
+        time="03:47"
+        wallet="Cold storage"
+        text={"Received 0.09997565\u00a0BTC\u00a0· pending"}
+      />
+    </div>
+  </li>
+
+  <li class="tile tile-5">
+    <div class="tile-words">
+      <h3>See who can spend, and when</h3>
+      <p>Multisig, recovery and inheritance rules, in plain words. Here, a recovery key can spend
+        bitcoin that has not moved for a year.</p>
+    </div>
+    <div class="policy">
+      <p class="policy-read">
+        Key A signs. A recovery key can spend once a coin has waited about 1 year.
+      </p>
+      <p class="policy-key">
+        <span>Key A</span><Pill tone="confirmed" icon="check">Spendable now</Pill>
+      </p>
+      <div class="policy-key">
+        <span>Recovery key</span><Pill tone="neutral" icon="clock">In 147 days</Pill>
+        <svg class="policy-wait" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+          <rect width="100" height="4"></rect>
+          <rect class="policy-done" width="60" height="4"></rect>
+        </svg>
+        <span class="text-sm text-muted">Opens on Jan 28, 2027</span>
+      </div>
+    </div>
+  </li>
+
+  <li class="tile tile-5">
+    <div class="tile-words">
+      <h3>Use your own node</h3>
+      <p>
+        Gerfaut asks a public server for your balance, or your own. With yours, nobody else
+        learns which addresses you hold. Tor is built in.
+      </p>
+    </div>
+    <div class="backend">
+      <Icon name="server" class="text-muted" />
+      <div class="min-w-0">
+        <p class="font-medium">My own Electrum server</p>
+        <p class="font-data text-data text-muted">umbrel7x…q4ad.onion</p>
+      </div>
+      <p class="backend-state">
+        <span>Connected</span>
+        <Pill tone="confirmed" icon="onion">Tor on</Pill>
+      </p>
+      <p class="backend-state">
+        <span class="text-muted">Who sees your addresses</span>
+        <span class="font-medium whitespace-nowrap">Only you</span>
+      </p>
+    </div>
+  </li>
+
+  <li class="tile tile-7">
+    <div class="tile-words">
+      <h3>Follow every coin</h3>
+      <p>
+        Where it came from, where it went and the fee, with your part in blue. Once your device
+        has signed a transaction, check it here before Gerfaut hands it to the network.
+      </p>
+    </div>
+    <Flow
+      label="The diagram of a transaction: 0.31284406 BTC comes in, 0.09997565 BTC goes to this wallet, 0.21285316 BTC goes elsewhere, and the fee is 0.00001525 BTC"
+      input={{ id: "725309…0e47:1", amount: "0.31284406" }}
+      outputs={[
+        { id: "bc1qen…grrd", amount: "0.21285316" },
+        { id: "bc1qcr…6fyu", amount: "0.09997565", mine: true },
+      ]}
+      fee="0.00001525"
+    />
+  </li>
+
+  <li class="tile tile-4" data-disguise>
+    <div class="tile-words">
+      <h3>Hide it in plain sight</h3>
+      <p>
+        On Android, Gerfaut can open as a working calculator. Your PIN brings your wallets back.
+      </p>
+      <p class="tile-try">Try it: 2140, then =</p>
+    </div>
+    <div class="tile-calc">
+      <div class="h-full" data-disguise-calc><Calculator live /></div>
+      <div class="tile-open" data-disguise-wallets hidden>
+        <ul aria-label="The wallets behind the calculator">
+          {
+            wallets.map(({ name, amount }) => (
+              <li>
+                <span class="font-display font-semibold">{name}</span>
+                <span class="tabular-nums">
+                  {amount} <span class="text-muted">BTC</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <div data-disguise-again hidden>
+          <Button icon="lock" class="w-full" data-disguise-back>Hide the wallets</Button>
+        </div>
+      </div>
+    </div>
+    <p class="sr-only" role="status" data-disguise-status></p>
+  </li>
+
+  <li class="tile tile-4">
+    <div class="tile-words">
+      <h3>Check without opening</h3>
+      <p>
+        Android widgets put your balance on the home screen. Amounts are
+        hidden by default; here, they are turned on.
+      </p>
+    </div>
+    <HomeScreen wallets={wallets} />
+  </li>
+
+  <li class="tile tile-4 dark-island">
+    <div class="tile-words">
+      <h3>Move it all in one scan</h3>
+      <p>
+        An encrypted backup carries every wallet from desktop to phone, by QR code or as a
+        file, and never a private key.
+      </p>
+    </div>
+    <div class="backup-code">
+      <Qr class="block h-auto w-full" />
+      <p class="backup-note">4 wallets, encrypted with your password</p>
+    </div>
+  </li>
+</ul>
+
+<script>
+  import { startDisguise } from "../lib/disguise";
+
+  const disguise = document.querySelector<HTMLElement>("[data-disguise]");
+  if (disguise) startDisguise(disguise);
+</script>

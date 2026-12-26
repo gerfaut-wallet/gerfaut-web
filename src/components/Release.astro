@@ -1,0 +1,40 @@
+---
+import Button from "./ui/Button.astro";
+import CodeBlock from "./CodeBlock.astro";
+import { ownerUrl } from "../lib/github";
+import { minisignKey } from "../lib/release";
+
+/** The code, and the key that signs every release, on the grid of the
+    features. How to use the key is on the download page. */
+---
+
+<ul class="glance release">
+  <li class="tile tile-5">
+    <div class="tile-words">
+      <h3>Open source</h3>
+      <p>The code of every app is on GitHub, under AGPL-3.0.</p>
+    </div>
+    <Button href={ownerUrl} variant="quiet" icon="github" external class="release-link">
+      Read the code
+    </Button>
+  </li>
+  <li class="tile tile-7">
+    <div class="tile-words">
+      <h3>Signed by the author</h3>
+      <p>Every release can be checked with this minisign public key.</p>
+    </div>
+    <div class="grid">
+      <CodeBlock text={minisignKey} label="the minisign public key" />
+      <Button href="/download#verify" variant="quiet" icon="shield-check" class="release-link">
+        Verify a download
+      </Button>
+    </div>
+  </li>
+</ul>
+<p id="copy-said" class="sr-only" role="status"></p>
+
+<script>
+  import { startCopy } from "../lib/copy";
+
+  startCopy(document.getElementById("copy-said"));
+</script>

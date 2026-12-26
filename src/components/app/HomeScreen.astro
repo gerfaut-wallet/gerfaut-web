@@ -1,0 +1,29 @@
+---
+/** The home screen of a phone, with the balance widget of the app on it,
+    its amounts turned on. */
+interface Props {
+  wallets: readonly { name: string; amount: string }[];
+}
+
+const { wallets } = Astro.props;
+---
+
+<div
+  class="home-screen dark-island"
+  role="img"
+  aria-label="The home screen of a phone at 08:30, with a widget: a total balance of 1.21508864 BTC, then four wallets and their balances"
+>
+  <p class="home-clock">08:30</p>
+  <div class="home-widget">
+    <p class="app-label">Balance</p>
+    <p class="home-total">1.21508864 <span class="text-sm font-normal text-muted">BTC</span></p>
+    {
+      wallets.map(({ name, amount }) => (
+        <p class="home-line">
+          <span class="text-muted">{name}</span>
+          <span class="tabular-nums">{amount}</span>
+        </p>
+      ))
+    }
+  </div>
+</div>

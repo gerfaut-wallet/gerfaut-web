@@ -182,10 +182,13 @@ body {
   outline-offset: 2px;
 }
 
-/* A slight rounding for rings around plain text, at no specificity so
-   that a button or card keeps its own radius under the ring. */
-:where(:focus-visible) {
-  border-radius: 2px;
+/* A slight rounding for rings around plain text, at no specificity and
+   in the first layer, so that a button or card keeps its own radius under
+   the ring. */
+@layer base {
+  :where(:focus-visible) {
+    border-radius: 2px;
+  }
 }
 
 /* The footer mark is padded out to a 44 px target: its ring keeps to
@@ -607,10 +610,6 @@ main:has(> .sheet:last-child) + footer {
 
 /* A picture that opens in full: the whole frame is the link, and the sign
    of it sits astride the bottom edge, inside the width of the page. */
-.shot-figure {
-  position: relative;
-  margin: 0;
-}
 .shot-open {
   display: block;
   cursor: zoom-in;
@@ -843,8 +842,7 @@ main:has(> .sheet:last-child) + footer {
   }
 }
 
-/* Words, and beside them from 1024px what they talk about: a terminal,
-   the commands to run. */
+/* Words, and beside them from 1024px the commands to run. */
 .beside {
   display: grid;
   gap: 40px;
@@ -923,212 +921,7 @@ main:has(> .sheet:last-child) + footer {
   color: var(--color-surface);
 }
 
-/* Two phones side by side on the sheet. On a wide screen their box has the
-   place and the size of the desktop window: they stand taller than it, and
-   end on its left and right edges. */
-.phone-panel {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 280px));
-  justify-content: center;
-  gap: 16px;
-}
-@media (min-width: 640px) {
-  .phone-panel {
-    gap: 40px;
-  }
-}
-@media (min-width: 1024px) {
-  .phone-panel {
-    aspect-ratio: 642 / 403;
-    grid-template-rows: minmax(0, 1fr);
-    align-items: center;
-    justify-content: space-between;
-    min-height: 0;
-    margin-block: 92px;
-  }
-  .phone-panel > .phone {
-    width: min(100%, (100dvh - 112px) / 2.09);
-  }
-  .phone-panel > .phone:last-child {
-    justify-self: end;
-  }
-}
-
-/* The features: the words, then the app, one feature after the other. From
-   1024px the words are on the left and the app on the right, in every one
-   of them. */
-.run,
-.run > section {
-  display: grid;
-  gap: 32px;
-}
-.run {
-  row-gap: 80px;
-}
-@media (min-width: 1024px) {
-  .run > section {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: center;
-    column-gap: 64px;
-  }
-}
-@media (min-width: 1280px) {
-  .run > section {
-    grid-template-columns: minmax(0, 1fr) 642px;
-  }
-}
-
-/* In one column, the picture comes right after the line that announces it,
-   and the facts under the picture. The page keeps them in the order they
-   are read in. */
-@media (max-width: 1023px) {
-  .run > section {
-    gap: 0;
-  }
-  .feature {
-    display: contents;
-  }
-  .feature > * {
-    max-width: 32rem;
-  }
-  .feature > :is(.fact-list, .reading) {
-    max-width: none;
-  }
-  .feature > .fact-list {
-    order: 1;
-    margin-top: 40px;
-  }
-  .feature ~ .run-shot {
-    margin-top: 28px;
-  }
-}
-
-/* On a wide screen, one place for the app from the first feature to the
-   last: it stays in the middle of the screen, on the right, and turns to
-   the feature being read while the words scroll beside it as usual. The
-   pictures are stacked in that sticky place, all of one width, and the
-   script of the page says which one shows. The words of the others wait in
-   the muted colour. */
-@media (min-width: 1024px) and (min-height: 560px) and (scripting: enabled) {
-  .run {
-    --window: min(402px, (100vw - 64px) * 0.36);
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: repeat(7, auto);
-    gap: 0 64px;
-  }
-  .run > section {
-    display: contents;
-  }
-  .run .run-text {
-    display: flex;
-    min-height: var(--window);
-    flex-direction: column;
-    grid-column: 1;
-    justify-content: center;
-    margin-bottom: 128px;
-  }
-  /* A title and one line leave enough air of their own. */
-  .run .run-text:not(:has(.fact-list)) {
-    margin-bottom: 0;
-  }
-  .run > section:last-child .run-text {
-    margin-bottom: 0;
-  }
-  .run .run-shot {
-    position: sticky;
-    top: calc(64px + (100dvh - 64px - var(--window)) / 2);
-    grid-column: 2;
-    grid-row: 1 / -1;
-    align-self: start;
-    margin-block: 0;
-    opacity: 0;
-    pointer-events: none;
-    /* The window before stays until the new one covers it. */
-    transition: opacity 0s linear var(--motion-slow);
-  }
-  /* The first phones stand clear of the table above them. */
-  .run > section:first-child .run-shot {
-    margin-top: 72px;
-  }
-  /* Phones stand taller than what covers them, and the sign of a window
-     hangs under it: they fade out. */
-  .run .phone-panel {
-    transition: opacity var(--motion-slow) var(--ease-out-toundra);
-  }
-  .run .shot-zoom {
-    transition:
-      opacity var(--motion-slow) var(--ease-out-toundra),
-      background-color var(--motion-fast) var(--ease-out-toundra),
-      color var(--motion-fast) var(--ease-out-toundra);
-  }
-  .run > section:not([data-on]) .shot-zoom {
-    opacity: 0;
-  }
-  .run > [data-on] .run-shot {
-    z-index: 1;
-    opacity: 1;
-    pointer-events: auto;
-    transition: opacity var(--motion-slow) var(--ease-out-toundra);
-  }
-  .run .section-title {
-    /* A link to a feature stops with its title beside the window. */
-    scroll-margin-top: calc((100dvh - 64px - var(--window)) / 2 - 24px);
-    transition: color var(--motion-slow) var(--ease-out-toundra);
-  }
-  .run .fact-list {
-    transition: color var(--motion-slow) var(--ease-out-toundra);
-  }
-  .run > section:not([data-on]) :is(.section-title, .fact-list) {
-    color: var(--color-muted);
-  }
-}
-@media (min-width: 1280px) and (min-height: 560px) and (scripting: enabled) {
-  .run {
-    grid-template-columns: minmax(0, 1fr) 642px;
-  }
-}
-
-/* Wallets as the app lists them, the first one marked the way the app
-   marks the one it shows. */
-.wallet-list {
-  width: min(400px, 100%);
-  padding: 8px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  font-size: var(--text-body-sm);
-  text-align: left;
-  list-style: none;
-}
-.wallet-list > li {
-  position: relative;
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 12px;
-  padding: 0 12px;
-  border-radius: var(--radius-md);
-}
-.wallet-list > li > svg {
-  color: var(--color-muted);
-}
-.wallet-list > li:first-child {
-  background: var(--color-surface);
-}
-.wallet-list > li:first-child > svg {
-  color: var(--color-primary);
-}
-.wallet-list > li:first-child::before {
-  position: absolute;
-  inset-block: 10px;
-  left: 0;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--color-primary);
-  content: "";
-}
-
-/* A policy, and the sentence the app reads in it: the code on the sunken
-   surface, the words under it. */
+/* The name of a file on the sunken surface, the words under it. */
 .reading {
   overflow: hidden;
   border: 1px solid var(--color-border);
@@ -1185,86 +978,7 @@ main:has(> .sheet:last-child) + footer {
   }
 }
 
-/* A row of tiles separated by hairlines: one hairline of background
-   shows through the 1px gap between surfaces. */
-.tile-row {
-  --tile-padding: 20px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-border);
-}
-@media (min-width: 640px) {
-  .tile-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1280px) {
-  .tile-row {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-/* A second row under the first, in the same frame: three tiles, each as
-   wide as two of the six above. */
-.tile-row-3 {
-  grid-template-columns: minmax(0, 1fr);
-}
-@media (min-width: 640px) {
-  .tile-row-3 {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.tile-row > li {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: var(--tile-padding);
-  background: var(--color-surface);
-}
-/* What the format looks like, a few characters of it: the code on the
-   sunken surface, the words under it. */
-.tile-specimen {
-  display: flex;
-  min-height: calc(var(--text-data) * var(--text-data--line-height) + 25px);
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding: 12px var(--tile-padding);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-sunken);
-  color: var(--color-muted);
-  font-family: var(--font-data);
-  font-size: var(--text-data);
-  line-height: var(--text-data--line-height);
-  white-space: nowrap;
-}
-@media (max-width: 639px) {
-  .tile-specimen {
-    font-size: var(--text-label);
-  }
-}
-.tile-name {
-  padding-inline: var(--tile-padding);
-  font-family: var(--font-display);
-  font-size: var(--text-h2);
-  font-weight: 600;
-  line-height: 1.3;
-}
-.tile-note {
-  margin-top: 4px;
-  padding-inline: var(--tile-padding);
-  font-size: var(--text-body-sm);
-  line-height: var(--text-body-sm--line-height);
-  color: var(--color-muted);
-  text-wrap: balance;
-}
-
-/* Facts in the frame of the tiles: one under the other, a hairline between
+/* Facts in one frame: one under the other, a hairline between
    two. */
 .fact-list {
   padding: 0;
@@ -1280,44 +994,6 @@ main:has(> .sheet:last-child) + footer {
 }
 .fact-list > li + li {
   border-top: 1px solid var(--color-border);
-}
-
-/* The terminal card, one step above the shell it sits on: mono text, the
-   prompt in the action colour. A line too long for a phone scrolls inside
-   the card, so that the public key is never cut in two, and it is
-   selected whole. */
-.terminal {
-  margin: 0;
-  padding: 20px 24px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font-family: var(--font-data);
-  font-size: 0.8125rem;
-  line-height: 1.8;
-  font-variant-numeric: tabular-nums;
-  white-space: pre;
-  overflow-x: auto;
-}
-@media (max-width: 639px) {
-  .terminal {
-    padding: 16px;
-  }
-}
-.terminal code {
-  display: block;
-  width: max-content;
-}
-.terminal .key {
-  user-select: all;
-}
-.terminal .prompt {
-  color: var(--color-primary);
-  user-select: none;
-}
-.terminal .out {
-  color: var(--color-muted);
 }
 
 /* A pill: the "Your system" mark on the download page. */

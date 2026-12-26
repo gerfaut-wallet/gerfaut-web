@@ -1,0 +1,63 @@
+---
+import Icon from "../Icon.astro";
+
+/** The diagram of a transaction, as the app draws it: what comes in on
+    the left, what goes out on the right, the fee below. In a narrow
+    place it reads from top to bottom. */
+interface Branch {
+  id: string;
+  amount: string;
+  /** Belongs to the wallet on screen. */
+  mine?: boolean;
+}
+interface Props {
+  input: Branch;
+  outputs: readonly [Branch, Branch];
+  fee: string;
+  label: string;
+}
+
+const { input, outputs, fee, label } = Astro.props;
+---
+
+<div class="flow" role="img" aria-label={label}>
+  <div class="flow-inner">
+    <div class:list={["flow-box flow-in", input.mine && "flow-mine"]}>
+      <Icon name={input.mine ? "wallet" : "arrow-up-right"} size={14} />
+      <span class="flow-id">{input.id}{input.mine && <span class="flow-yours">Yours</span>}</span>
+      <span class="flow-amount">{input.amount} BTC</span>
+    </div>
+    <svg class="flow-wire flow-wire-in" viewBox="0 0 56 144" aria-hidden="true">
+      <path d="M0 72h56" class:list={[input.mine && "wire-mine"]}></path>
+    </svg>
+    <span class="flow-tx">TX</span>
+    <svg class="flow-wire flow-wire-out" viewBox="0 0 56 144" aria-hidden="true">
+      <path d="M0 72C28 72 28 33 56 33" class:list={[outputs[0].mine && "wire-mine"]}></path>
+      <path d="M0 72C28 72 28 111 56 111" class:list={[outputs[1].mine && "wire-mine"]}></path>
+    </svg>
+    <svg
+      class="flow-wire flow-split"
+      viewBox="0 0 100 28"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path d="M50 0C50 14 25 14 25 28" class:list={[outputs[0].mine && "wire-mine"]}></path>
+      <path d="M50 0C50 14 75 14 75 28" class:list={[outputs[1].mine && "wire-mine"]}></path>
+    </svg>
+    <div class="flow-out">
+      {
+        outputs.map((output) => (
+          <div class:list={["flow-box", output.mine && "flow-mine"]}>
+            <Icon name={output.mine ? "arrow-down-left" : "arrow-up-right"} size={14} />
+            <span class="flow-id"><span class="flow-address">{output.id}</span>{output.mine && <span class="flow-yours">Yours</span>}</span>
+            <span class="flow-amount">{output.amount} BTC</span>
+          </div>
+        ))
+      }
+    </div>
+    <div class="flow-box flow-fee">
+      <span class="app-label">Fee</span>
+      <span class="flow-amount">{fee} BTC</span>
+    </div>
+  </div>
+</div>

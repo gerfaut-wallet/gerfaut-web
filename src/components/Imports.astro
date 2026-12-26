@@ -1,0 +1,65 @@
+---
+import Icon from "./Icon.astro";
+import Mark from "./Mark.astro";
+
+/** What a wallet can be given as, on the left, and the same wallets in
+    the app, on the right: the wires all go through the falcon, as those
+    of a transaction go through its square. The specimens are the first
+    characters of public test vectors. */
+interface Props {
+  wallets: readonly { icon: "snowflake" | "shield" | "piggy-bank" | "landmark"; name: string; amount: string }[];
+}
+
+const { wallets } = Astro.props;
+
+const sources = [
+  { name: "Public key", specimen: "zpub6rFR7y4Q2…GutZYs" },
+  { name: "Descriptor", specimen: "tr([73c5da0a/86h/0h/0h]…" },
+  { name: "Multisig", specimen: "wsh(sortedmulti(2,…" },
+  { name: "Single address", specimen: "bc1qw508d6…v8f3t4" },
+  { name: "Wallet file", specimen: "coldcard-export.json" },
+];
+
+// The rows are 72px tall on the left and 88px on the right: each wire
+// starts and lands on the middle of its own.
+const left = sources.map((_, i) => 36 + i * 72);
+const right = wallets.map((_, i) => 48 + i * 88);
+const wire = (from: number, to: number) => `M0 ${from}C80 ${from} 80 ${to} 160 ${to}`;
+---
+
+<div class="imports" data-wires>
+  <ul class="imports-from">
+    {
+      sources.map((source) => (
+        <li>
+          <span class="font-medium">{source.name}</span>
+          <span class="font-data text-data text-muted" aria-hidden="true">{source.specimen}</span>
+        </li>
+      ))
+    }
+  </ul>
+  <svg class="wire imports-wire" viewBox="0 0 160 360" aria-hidden="true">
+    {left.map((y) => <path pathLength="1" d={wire(y, 180)} />)}
+  </svg>
+  <svg class="wire imports-turn" viewBox="0 0 2 40" aria-hidden="true"><path d="M1 0v40"></path></svg>
+  <span class="imports-node"><Mark class="h-auto w-10" /></span>
+  <svg class="wire imports-wire wire-mine" viewBox="0 0 160 360" aria-hidden="true">
+    {right.map((y) => <path pathLength="1" d={wire(180, y)} />)}
+  </svg>
+  <svg class="wire imports-turn wire-mine" viewBox="0 0 2 40" aria-hidden="true"><path d="M1 0v40"></path></svg>
+  <ul class="imports-to" aria-label="The same wallets in Gerfaut">
+    {
+      wallets.map((wallet) => (
+        <li>
+          <span class="flex items-center gap-2 font-display font-semibold">
+            <Icon name={wallet.icon} size={16} class="text-muted" />
+            {wallet.name}
+          </span>
+          <span class="imports-amount">
+            {wallet.amount} <span class="text-sm font-normal text-muted">BTC</span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
