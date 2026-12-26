@@ -182,10 +182,13 @@ body {
   outline-offset: 2px;
 }
 
-/* A slight rounding for rings around plain text, at no specificity so
-   that a button or card keeps its own radius under the ring. */
-:where(:focus-visible) {
-  border-radius: 2px;
+/* A slight rounding for rings around plain text, at no specificity and
+   in the first layer, so that a button or card keeps its own radius under
+   the ring. */
+@layer base {
+  :where(:focus-visible) {
+    border-radius: 2px;
+  }
 }
 
 /* The footer mark is padded out to a 44 px target: its ring keeps to
