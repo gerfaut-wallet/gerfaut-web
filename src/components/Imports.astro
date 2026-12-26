@@ -26,7 +26,7 @@ const left = sources.map((_, i) => 36 + i * 72);
 const right = wallets.map((_, i) => 48 + i * 88);
 const wire = (from: number, to: number) => `M0 ${from}C80 ${from} 80 ${to} 160 ${to}`;
 
-// On a phone the drawing goes down. The wires leave the foot of the list,
+// Under 1024px the drawing goes down. The wires leave the foot of the list,
 // a fifth of its width apart, and open again over two rows of two cards,
 // 72px tall and 12px apart: the last two go between the columns.
 const gather = sources.map((_, i) => `M${10 + i * 20} 0C${10 + i * 20} 34 50 20 50 56`);
@@ -55,7 +55,6 @@ const spread = [
   <svg class="wire imports-gather" viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true">
     {gather.map((d) => <path pathLength="1" d={d} />)}
   </svg>
-  <svg class="wire imports-turn" viewBox="0 0 2 40" aria-hidden="true"><path d="M1 0v40"></path></svg>
   <span class="imports-node"><Mark class="h-auto w-10" /></span>
   <svg class="wire imports-wire wire-mine" viewBox="0 0 160 360" aria-hidden="true">
     {right.map((y) => <path pathLength="1" d={wire(180, y)} />)}
@@ -63,7 +62,6 @@ const spread = [
   <svg class="wire imports-spread wire-mine" viewBox="0 0 100 168" preserveAspectRatio="none" aria-hidden="true">
     {spread.map((d) => <path pathLength="1" d={d} />)}
   </svg>
-  <svg class="wire imports-turn wire-mine" viewBox="0 0 2 40" aria-hidden="true"><path d="M1 0v40"></path></svg>
   <ul class="imports-to" aria-label="The same wallets in Gerfaut">
     {
       wallets.map((wallet) => (

@@ -58,9 +58,21 @@
     stroke-dashoffset: 0;
   }
 }
+/* A stretched drawing cannot be dashed: it uncovers downwards. */
+@keyframes uncover {
+  from {
+    clip-path: inset(-2px -2px 100%);
+  }
+  to {
+    clip-path: inset(-2px);
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .downloads .systems-wire path {
+  .downloads .systems-fan path {
     animation: draw var(--motion-slow) var(--ease-out-toundra) 240ms backwards;
+  }
+  .downloads .systems-split {
+    animation: uncover var(--motion-slow) var(--ease-out-toundra) 240ms backwards;
   }
 }
 

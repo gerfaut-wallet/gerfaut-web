@@ -61,23 +61,16 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
 }
-.imports-turn {
-  width: 2px;
-  height: 40px;
-}
 @media (max-width: 1023px) {
   .imports-wire {
     display: none;
   }
 }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .imports {
     max-width: 440px;
     grid-template-columns: minmax(0, 1fr);
     margin-inline: auto;
-  }
-  .imports-turn {
-    display: none;
   }
   .imports .imports-from {
     padding: 6px 14px;
@@ -145,27 +138,19 @@
     font-size: 0.9375rem;
   }
 }
-@media (min-width: 768px) {
+@media (min-width: 768px) and (max-width: 1023px) {
+  .imports {
+    max-width: 560px;
+  }
+}
+@media (min-width: 1024px) {
   .imports-gather,
   .imports-spread {
     display: none;
   }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  .imports-to {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .imports-from {
-    max-width: 440px;
-  }
-}
-@media (min-width: 1024px) {
   .imports {
     grid-template-columns: minmax(0, 1fr) 160px 80px 160px minmax(0, 1fr);
     align-items: center;
-  }
-  .imports-turn {
-    display: none;
   }
   .imports-wire {
     width: 160px;
@@ -191,7 +176,7 @@
     stroke-dashoffset: 0;
     transition: stroke-dashoffset var(--motion-slow) var(--ease-out-toundra);
   }
-  /* A drawing stretched to the width of a phone cannot be dashed: its
+  /* A drawing stretched to the width of the screen cannot be dashed: its
      dashes would be measured on the screen. It uncovers downwards. */
   [data-wait] :is(.imports-gather, .imports-spread, .systems-split) {
     clip-path: inset(-2px -2px 100%);
