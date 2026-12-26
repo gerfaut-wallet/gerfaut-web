@@ -52,7 +52,7 @@ const { wallets } = Astro.props;
   <li class="tile tile-5">
     <div class="tile-words">
       <h3>See who can spend, and when</h3>
-      <p>Multisig, recovery and inheritance rules, in plain words. Here, a backup key can spend
+      <p>Multisig, recovery and inheritance rules, in plain words. Here, a recovery key can spend
         bitcoin that has not moved for a year.</p>
     </div>
     <div class="policy">
@@ -63,7 +63,7 @@ const { wallets } = Astro.props;
         <span>Key A</span><Pill tone="confirmed" icon="check">Spendable now</Pill>
       </p>
       <div class="policy-key">
-        <span>Key B</span><Pill tone="neutral" icon="clock">In 147 days</Pill>
+        <span>Recovery key</span><Pill tone="neutral" icon="clock">In 147 days</Pill>
         <svg class="policy-wait" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
           <rect width="100" height="4"></rect>
           <rect class="policy-done" width="60" height="4"></rect>
@@ -152,8 +152,8 @@ const { wallets } = Astro.props;
     <div class="tile-words">
       <h3>Check without opening</h3>
       <p>
-        Android widgets put your balance on the home screen. Amounts are hidden until
-        you turn them on, as here.
+        Android widgets put your balance on the home screen. Amounts are
+        hidden by default; here, they are turned on.
       </p>
     </div>
     <HomeScreen wallets={wallets} />

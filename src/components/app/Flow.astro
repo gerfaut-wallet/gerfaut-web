@@ -49,7 +49,7 @@ const { input, outputs, fee, label } = Astro.props;
         outputs.map((output) => (
           <div class:list={["flow-box", output.mine && "flow-mine"]}>
             <Icon name={output.mine ? "arrow-down-left" : "arrow-up-right"} size={14} />
-            <span class="flow-id">{output.id}{output.mine && <span class="flow-yours">Yours</span>}</span>
+            <span class="flow-id"><span class="flow-address">{output.id}</span>{output.mine && <span class="flow-yours">Yours</span>}</span>
             <span class="flow-amount">{output.amount} BTC</span>
           </div>
         ))

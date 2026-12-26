@@ -196,9 +196,12 @@
   grid-column: 1;
 }
 @container (max-width: 559px) {
-  .flow-out .flow-yours {
-  margin-left: 8px;
+  /* No room for both: which part is yours says more than its address. */
+  .flow-out .flow-mine .flow-address {
     display: none;
+  }
+  .flow-out .flow-yours {
+    margin-left: 0;
   }
   .flow-wire-in {
     width: 1px;
