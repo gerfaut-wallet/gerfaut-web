@@ -1,36 +1,19 @@
 ---
 import { readFileSync } from "node:fs";
 import { Image, getImage } from "astro:assets";
-import Feature from "../components/Feature.astro";
 import Icon from "../components/Icon.astro";
+import Glance from "../components/Glance.astro";
+import Imports from "../components/Imports.astro";
 import Phone from "../components/Phone.astro";
-import Shot from "../components/Shot.astro";
 import Viewer from "../components/Viewer.astro";
 import Base from "../layouts/Base.astro";
 import Button from "../components/ui/Button.astro";
 import { ownerUrl } from "../lib/github";
 import { phoneWidths } from "../lib/phone";
+import "../styles/app.css";
+import "../styles/features.css";
 import androidWallet from "../assets/android-wallet.webp";
-import androidWallets from "../assets/android-wallets.webp";
-import backup from "../assets/backup.webp";
-import broadcast from "../assets/broadcast.webp";
 import hero from "../assets/hero.webp";
-import lock from "../assets/lock.webp";
-import node from "../assets/node.webp";
-import policy from "../assets/policy.webp";
-import security from "../assets/security.webp";
-import transaction from "../assets/transaction.webp";
-
-// The specimen is what the format looks like, a few characters of it: the
-// address and the zpub are test vectors of BIP-173 and BIP-84.
-const inputs = [
-  { name: "Descriptor", note: "Output descriptors, BIP‑380", specimen: "wpkh(xpub…/0/*)" },
-  { name: "xpub", note: "xpub, ypub, zpub and their testnet twins", specimen: "zpub6rFR…GutZYs" },
-  { name: "Address", note: "One address, watched on its own", specimen: "bc1qw5…v8f3t4" },
-  { name: "Multisig", note: "Any m‑of‑n, sorted or not", specimen: "multi(2,A,B,C)" },
-  { name: "Miniscript", note: "Timelocks and recovery paths", specimen: "older(52560)" },
-  { name: "BSMS", note: "Coordinator exports, BIP‑129", specimen: "BSMS 1.0" },
-] as const;
 
 // The wallets of the Android picture, as the app lists them.
 const wallets = [
@@ -39,29 +22,6 @@ const wallets = [
   { icon: "piggy-bank", name: "Savings", amount: "0.16446807" },
   { icon: "landmark", name: "Inheritance", amount: "0.13765419" },
 ] as const;
-
-// Three more facts in the same frame. Their specimens: how an address
-// starts on each network, the icons of those wallets, and the name a
-// Coldcard gives its file.
-const inputFacts = [
-  {
-    name: "Four networks",
-    note: "Mainnet, signet, testnet4 and regtest",
-    specimen: "bc1q… tb1q… bcrt1q…",
-  },
-  {
-    name: "Several wallets",
-    note: "Each with its name and icon, in your order",
-    icons: wallets.map((wallet) => wallet.icon),
-  },
-  {
-    name: "Sparrow and Coldcard",
-    note: "Their exports read as they are",
-    specimen: "coldcard-export.json",
-  },
-];
-
-const phoneSizes = "(min-width: 640px) 252px, 40vw";
 
 const sourceFacts = [
   "Open source under AGPL-3.0",
@@ -153,196 +113,26 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
   <div class="sheet py-6 md:py-10">
     <section class="section" aria-labelledby="inputs-heading">
       <div class="site-container">
-        <div class="mx-auto max-w-2xl text-center">
-          <h2 id="inputs-heading" class="section-title">
-            Watch any wallet you already have.
-          </h2>
-          <p class="mt-4 text-lg text-balance text-muted">
-            Paste it, open a file or scan a QR code, static or animated.
-          </p>
-        </div>
-        <ul class="tile-row mt-10">
-          {
-            inputs.map((input) => (
-              <li>
-                <span class="tile-specimen" aria-hidden="true">{input.specimen}</span>
-                <span class="tile-name">{input.name}</span>
-                <span class="tile-note">{input.note}</span>
-              </li>
-            ))
-          }
-        </ul>
-        <ul class="tile-row tile-row-3 mt-4">
-          {
-            inputFacts.map((fact) => (
-              <li>
-                <span class="tile-specimen" aria-hidden="true">
-                  {fact.specimen}
-                  {fact.icons?.map((icon) => <Icon name={icon} size={16} />)}
-                </span>
-                <span class="tile-name">{fact.name}</span>
-                <span class="tile-note">{fact.note}</span>
-              </li>
-            ))
-          }
-        </ul>
+        <h2 id="inputs-heading" class="section-title two-tone">
+          Watch the wallets you already have.
+          <span>Your private keys stay where they are.</span>
+        </h2>
+        <Imports wallets={wallets} />
+        <p class="mt-8 text-muted">
+          Paste it, open the file or scan the QR code. Sparrow, Coldcard and BSMS files
+          are read as they are.
+        </p>
       </div>
     </section>
-
-    {/* The seven features: the words on the left, the app on the right. */}
-    <div class="section">
-      <div class="site-container run" data-run>
-        <section aria-labelledby="feature-android" data-on>
-          <Feature
-            id="feature-android"
-            title="Also in your pocket."
-            lead="The same wallets on your phone. Scan an animated QR code on the desktop to bring them over."
-            facts={[
-              "Every wallet on one screen, with its icon and its balance",
-              "Home screen widgets, amounts hidden until you ask for them",
-              "Live notifications in the background, even after a reboot",
-              "Light and dark mode",
-            ]}
-            class="run-text"
-          />
-          <div class="run-shot phone-panel">
-            <Phone
-              src={androidWallets}
-              alt="The home screen of the Gerfaut mobile app in the light theme: four wallets, each with its icon and balance, from cold storage to a family vault"
-              sizes={phoneSizes}
-            />
-            <Phone
-              src={androidWallet}
-              alt="A wallet opened in the mobile app in the dark theme: the balance, then the list of transactions with their dates and signed amounts"
-              sizes={phoneSizes}
-            />
-          </div>
-        </section>
-        <section aria-labelledby="feature-transactions">
-          <Feature
-            id="feature-transactions"
-            title="Every transaction, in full."
-            lead="Open any transaction and see where the coins come from, where they go, and what the fee cost."
-            class="run-text"
-          />
-          <Shot
-            class="run-shot"
-            start={0.07}
-            src={transaction}
-            alt="The Transactions page of the desktop app with a transaction opened over it: the amount received, its confirmation and block, then a diagram with the input on the left, the two outputs on the right and the fee below"
-          />
-        </section>
-        <section aria-labelledby="feature-backup">
-          <Feature
-            id="feature-backup"
-            title="One backup, both devices."
-            lead="Every wallet you watch, encrypted with a password you choose, restored on any device."
-            facts={[
-              "A file, or an animated QR code the phone scans from the desktop screen",
-              "Holds descriptors and addresses, never a private key",
-              "A wallet's history as a CSV file, filtered by date and direction",
-              "Everything stays on your machines",
-            ]}
-            class="run-text"
-          />
-          <Shot
-            class="run-shot"
-            start={0.26}
-            src={backup}
-            alt="The Backup and sync settings of the desktop app with the Export a backup dialog open: the wallets to include, a switch for the node settings, and the password typed twice"
-          />
-        </section>
-        <section aria-labelledby="feature-node">
-          <Feature
-            id="feature-node"
-            title="Your node. Tor built in."
-            lead="Electrum or Esplora, yours or a public one. An .onion server needs nothing else installed."
-            facts={[
-              "electrs or Fulcrum over TLS or plain TCP, Esplora over HTTPS or HTTP",
-              "Self-signed certificates pinned by their fingerprint",
-              "With notifications on, new payments show within seconds over Electrum, the Automatic server included, and a little later over Esplora",
-              "A different server for each network",
-            ]}
-            class="run-text"
-          />
-          <Shot
-            class="run-shot"
-            src={node}
-            alt="The Network settings of the desktop app: the Backend card with the choice between a public API, an Esplora or an Electrum server you run, then the Tor card"
-          />
-        </section>
-        <section aria-labelledby="feature-security">
-          <Feature
-            id="feature-security"
-            title="Locked, encrypted, disguised."
-            lead="Your wallets are encrypted on disk, and a lock keeps them from anyone holding your device."
-            facts={[
-              "A PIN or a password to open the app, biometrics on Android",
-              "Stealth mode on Android: a real calculator hides the app, type your PIN and press equals",
-              "On Android, a lock also blocks screenshots and blanks Gerfaut in the recent apps",
-              "Wrong guesses slow down: three tries, then a growing delay",
-            ]}
-            class="run-text"
-          />
-          <div class="run-shot phone-panel">
-            <Phone
-              src={security}
-              alt="An Android phone showing a plain calculator: the stealth mode of the Gerfaut app, which opens when the PIN is typed and equals is pressed"
-              sizes={phoneSizes}
-            />
-            <Phone
-              src={lock}
-              alt="The lock screen of the mobile app: the Gerfaut mark, the word Locked, an empty PIN field and an Unlock button"
-              sizes={phoneSizes}
-            />
-          </div>
-        </section>
-        <section aria-labelledby="feature-policy">
-          <Feature
-            id="feature-policy"
-            title="Miniscript, read in plain words."
-            lead="Every spending path of a descriptor, each timelock counted down to the block or the date it opens."
-            facts={[
-              "Recovery and inheritance paths: which coins are unlocked, and when the next ones open",
-              "Every signing key with its fingerprint and derivation path",
-              "The raw descriptor, one click away",
-            ]}
-            class="run-text"
-          >
-            {/* The policy of the wallet in the picture, and the sentence the
-                app makes of it. */}
-            <div class="reading mt-6">
-              <p class="font-data">or_d(pk(A),and_v(v:pkh(B),older(3)))</p>
-              <p>Key A signs. A recovery key can spend once a coin has waited about 30&nbsp;minutes.</p>
-            </div>
-          </Feature>
-          <Shot
-            class="run-shot"
-            src={policy}
-            alt="The Policy page of the desktop app: the primary key can spend now, a recovery key can spend after a wait of three blocks, about 30 minutes"
-          />
-        </section>
-        <section aria-labelledby="feature-broadcast">
-          <Feature
-            id="feature-broadcast"
-            title="Broadcast raw transactions."
-            lead="Send a transaction signed elsewhere and follow it until it confirms. Gerfaut never signs."
-            facts={[
-              "Paste a PSBT or a raw transaction, open a file, or scan an animated QR code",
-              "Inputs, outputs and fee shown before you send",
-              "A warning for anything odd: a missing signature, a high fee, dust",
-              "Sent through your server, over Tor when it is an .onion",
-            ]}
-            class="run-text"
-          />
-          <Shot
-            class="run-shot"
-            src={broadcast}
-            alt="The Broadcast page of the desktop app with a transaction ready to send: its input on the left, its two outputs on the right, the fee below, and the pill Ready to broadcast"
-          />
-        </section>
+    <section class="section" aria-labelledby="features-heading">
+      <div class="site-container">
+        <h2 id="features-heading" class="section-title two-tone">
+          Everything about your bitcoin.
+          <span>Without taking out your signing device.</span>
+        </h2>
+        <Glance />
       </div>
-    </div>
+    </section>
   </div>
 
   <section class="dark-island pt-16 pb-10 md:pt-24 md:pb-14" aria-labelledby="source-heading">
@@ -351,7 +141,7 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
         <h2 id="source-heading" class="section-title">
           Read the code. Check every file.
         </h2>
-        <ul class="fact-list mt-6">
+        <ul class="mt-6 grid gap-3 text-muted">
           {
             sourceFacts.map((fact) => <li>{fact}</li>)
           }
@@ -411,37 +201,19 @@ const { tag_name: tag } = JSON.parse(readFileSync("public/releases/desktop.json"
 
 <script>
   import { detectPlatform } from "../lib/platform";
-  import { followReading } from "../lib/reading";
-
-  // The features on a wide screen: one place on the right for the app,
-  // which stays and turns to what is being read. The style sheet stacks
-  // the pictures; `data-on` says which one shows. A picture reached with
-  // the keyboard brings its own words along.
-  for (const run of document.querySelectorAll("[data-run]")) {
-    const sections = Array.from(run.querySelectorAll<HTMLElement>(":scope > section"));
-    const turn = (to: Element | null) => {
-      for (const section of sections) section.toggleAttribute("data-on", section === to);
-    };
-    // A line just under the middle of the window.
-    let reading = -1;
-    followReading(
-      sections.map((section) => section.querySelector<HTMLElement>(".section-title")),
-      0.55,
-      (index) => {
-        if (index === reading) return;
-        reading = index;
-        turn(sections[index] ?? null);
+  // The wires of the imports draw themselves once, when most of them are
+  // on screen. Without a script they are simply there.
+  const imports = document.querySelector<HTMLElement>("[data-imports]");
+  if (imports && imports.getBoundingClientRect().top > window.innerHeight) {
+    imports.toggleAttribute("data-wait", true);
+    new IntersectionObserver(
+      (entries, observer) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        imports.toggleAttribute("data-drawn", true);
+        observer.disconnect();
       },
-    );
-    run.addEventListener("focusin", (event) => {
-      const target = event.target as Element;
-      const section = target.closest("section");
-      if (!section || section.hasAttribute("data-on") || !target.matches(":focus-visible")) return;
-      // One picture under the other, each stands beside its own words.
-      if (getComputedStyle(section).display !== "contents") return;
-      turn(section);
-      section.querySelector(".run-text")?.scrollIntoView({ block: "center" });
-    });
+      { threshold: 0.6 },
+    ).observe(imports);
   }
 
   // The terminal is a stop of the keyboard only where it scrolls.
