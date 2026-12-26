@@ -15,6 +15,7 @@ Desktop.ini
 node_modules/
 dist/
 .astro/
+.wrangler/
 
 # Secrets and keys: the site reads none, none is ever committed
 .env

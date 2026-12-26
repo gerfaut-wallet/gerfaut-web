@@ -2,7 +2,7 @@
 // No network: the script under test gets a fetch of this file's making.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -12,21 +12,26 @@ import { isAhead, judge, readLatest, readRelease } from "./releases.mjs";
 const script = fileURLToPath(new URL("check-releases.mjs", import.meta.url));
 
 /** check-releases.mjs on two files naming `version`, GitHub answering
-    `answer`: the body of a fetch written in JavaScript. */
-function run(version, answer, env = {}) {
-  const folder = mkdtempSync(join(tmpdir(), "releases-"));
+    `answer`: the body of a fetch written in JavaScript. The home page
+    shows the fingerprint of `compared`. */
+function run(version, answer, env = {}, compared = version) {
+  const home = mkdtempSync(join(tmpdir(), "releases-"));
+  const folder = join(home, "releases");
+  const fingerprint = join(home, "fingerprint.json");
   try {
+    mkdirSync(folder);
+    writeFileSync(fingerprint, JSON.stringify({ tag: compared }));
     for (const name of ["android.json", "desktop.json"]) {
       writeFileSync(join(folder, name), JSON.stringify({ tag_name: version }));
     }
     const fetch = `globalThis.fetch = async (url, options) => { ${answer} };`;
     return spawnSync(
       process.execPath,
-      ["--import", `data:text/javascript,${encodeURIComponent(fetch)}`, script, folder],
+      ["--import", `data:text/javascript,${encodeURIComponent(fetch)}`, script, folder, fingerprint],
       { encoding: "utf8", env: { ...process.env, CI: "", GITHUB_TOKEN: "", ...env } },
     );
   } finally {
-    rmSync(folder, { recursive: true });
+    rmSync(home, { recursive: true });
   }
 }
 
@@ -53,6 +58,12 @@ test("each file is compared to the releases of its own app", () => {
   assert.equal(done.status, 1);
   assert.match(done.stderr, /android\.json: v2\.0\.0 is ahead/);
   assert.doesNotMatch(done.stderr, /desktop\.json/);
+});
+
+test("a fingerprint of another version than the announced one is refused", () => {
+  const done = run("v1.3.0", published("v1.3.0"), {}, "v1.2.3");
+  assert.equal(done.status, 1);
+  assert.match(done.stderr, /fingerprint\.json: v1\.2\.3, but desktop\.json announces v1\.3\.0/);
 });
 
 test("without a published release, nothing is announced", () => {
