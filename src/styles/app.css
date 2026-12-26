@@ -22,6 +22,15 @@
 }
 
 @layer components {
+/* The space of the font is thin: at the small sizes of the app, words
+   would run into each other. */
+.app-label,
+.app-pill,
+.app-notification,
+.path-card {
+  word-spacing: 0.08em;
+}
+
 .app-label {
   color: var(--color-muted);
   font-size: var(--text-label);
