@@ -5,10 +5,10 @@ import Icon from "./Icon.astro";
 /** The drawing of the imports, the other way round: from the falcon to the
     systems Gerfaut runs on, each a way to its files. */
 const systems = [
-  { slot: "android", name: "Android", icon: "smartphone", files: ".apk" },
-  { slot: "linux", name: "Linux", icon: "square-terminal", files: ".AppImage, .deb, .rpm" },
-  { slot: "macos", name: "macOS", icon: "laptop", files: ".app in a .zip" },
-  { slot: "windows", name: "Windows", icon: "monitor", files: ".exe installer" },
+  { slot: "android", name: "Android", files: ".apk" },
+  { slot: "linux", name: "Linux", files: ".AppImage, .deb, .rpm" },
+  { slot: "macos", name: "macOS", files: ".app in a .zip" },
+  { slot: "windows", name: "Windows", files: ".exe installer" },
 ] as const;
 ---
 
@@ -19,7 +19,7 @@ const systems = [
       systems.map((system) => (
         <li>
           <a href={`/download#${system.slot}`}>
-            <Icon name={system.icon} size={20} />
+            <Icon name={system.slot} size={20} />
             <span class="font-display text-lg font-semibold">{system.name}</span>
             <span class="text-sm text-muted">{system.files}</span>
           </a>

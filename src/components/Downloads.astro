@@ -10,11 +10,11 @@ import { ownerUrl, repoUrl } from "../lib/github";
     home page with the files in it: the falcon, and a card per system. A
     card holds one panel per state. "elsewhere" is the one in the page: it
     serves without a script, and when GitHub gives no usable answer. */
-const cards: { slot: Slot; name: string; icon: "smartphone" | "square-terminal" | "laptop" | "monitor"; formats: string; trouble: string }[] = [
-  { slot: "android", name: "Android", icon: "smartphone", formats: ".apk", trouble: "If Android blocks it" },
-  { slot: "linux", name: "Linux", icon: "square-terminal", formats: ".AppImage, .deb, .rpm", trouble: "If it does not open" },
-  { slot: "macos", name: "macOS", icon: "laptop", formats: ".app in a .zip", trouble: "If macOS blocks it" },
-  { slot: "windows", name: "Windows", icon: "monitor", formats: ".exe installer", trouble: "If Windows blocks it" },
+const cards: { slot: Slot; name: string; formats: string; trouble: string }[] = [
+  { slot: "android", name: "Android", formats: ".apk", trouble: "If Android blocks it" },
+  { slot: "linux", name: "Linux", formats: ".AppImage, .deb, .rpm", trouble: "If it does not open" },
+  { slot: "macos", name: "macOS", formats: ".app in a .zip", trouble: "If macOS blocks it" },
+  { slot: "windows", name: "Windows", formats: ".exe installer", trouble: "If Windows blocks it" },
 ];
 ---
 
@@ -30,10 +30,10 @@ const cards: { slot: Slot; name: string; icon: "smartphone" | "square-terminal" 
   <Fan slots={cards.map((card) => card.slot)} />
   <ul>
     {
-      cards.map(({ slot, name, icon, formats, trouble }) => (
+      cards.map(({ slot, name, formats, trouble }) => (
         <li class="files" data-platform={slot}>
           <div class="files-head">
-            <Icon name={icon} size={20} />
+            <Icon name={slot} size={20} />
             <h2>{name}</h2>
             <Badge data-platform-current hidden>Your system</Badge>
             <p data-release-version>{formats}</p>

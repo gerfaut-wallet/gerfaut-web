@@ -23,7 +23,7 @@ The site behind gerfaut-wallet.com: static pages built with Astro and Tailwind, 
 
 - The pages are built like the desktop app: a dark shell holds the header, the title and the footer, and a light sheet holds the content.
 - What the apps do is told on one grid, a sentence and a piece of the app each, and the wallets you can bring are drawn on their way into Gerfaut. The pieces of the app are built in HTML, so they read at any size. They use the words, the figures and the colours of the current apps.
-- The download page opens on one button for your system, with the size, the version and its date. Under it, the drawing that closes the home page carries the files of all four systems, and each links to what to do if the first launch is stopped.
+- The download page opens on one button for your system, with the size, the version and its date. Under it, the drawing that closes the home page carries the files of all four systems, each under its own logo and with a link to what to do if the first launch is stopped.
 - The pictures at the top of the home page, and the one that comes with a shared link, show the current apps.
 - The screenshots of the desktop app open at full size. On a phone, the home page starts with the mobile app, large enough to read.
 - The mobile app is shown in an Android phone drawn for the site, and the picture that comes with a shared link follows the new layout.
