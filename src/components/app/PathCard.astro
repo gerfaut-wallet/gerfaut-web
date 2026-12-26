@@ -1,0 +1,53 @@
+---
+import Icon from "../Icon.astro";
+import Pill from "./Pill.astro";
+
+/** A spending path on the Policy page: who can spend, and once what.
+    `wait` is the lock of the path, `next` the coin that opens first. */
+interface Props {
+  name: string;
+  tone: "confirmed" | "pending" | "neutral";
+  state: string;
+  condition: string;
+  signer: { label: string; fingerprint: string };
+  wait?: string;
+  next?: { left: string; date: string; done: number };
+}
+
+const { name, tone, state, condition, signer, wait, next } = Astro.props;
+---
+
+<div class="path-card">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <span class="app-label" data-path-name>{name}</span>
+    <Pill tone={tone} icon={tone === "confirmed" ? "check" : "clock"}>{state}</Pill>
+  </div>
+  <p>{condition}</p>
+  <p class="path-signer">
+    <span class="font-medium">{signer.label}</span>
+    <span class="font-data text-muted">{signer.fingerprint}</span>
+  </p>
+  {
+    wait && (
+      <p class="path-wait">
+        <Icon name="clock" size={14} />
+        {wait}
+      </p>
+    )
+  }
+  {
+    next && (
+      <div>
+        <p class="font-medium tabular-nums">
+          <span class="app-label mr-2">Next coin</span>
+          {next.left}
+        </p>
+        <p class="app-label mt-1 tabular-nums">≈ {next.date}</p>
+        <svg class="path-progress" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+          <rect width="100" height="4" />
+          <rect class="path-done" width={next.done} height="4" />
+        </svg>
+      </div>
+    )
+  }
+</div>

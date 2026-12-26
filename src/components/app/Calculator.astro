@@ -1,0 +1,56 @@
+---
+import Icon from "../Icon.astro";
+
+/** The calculator that hides the Android app. `live` makes it work:
+    without it, it is a picture. */
+interface Props {
+  live?: boolean;
+}
+
+const { live = false } = Astro.props;
+
+const keys = [
+  { key: "C", name: "Clear", role: "fn" },
+  { key: "back", name: "Backspace", role: "fn" },
+  { key: "%", name: "Percent", role: "fn" },
+  { key: "÷", name: "Divide", role: "fn" },
+  { key: "7" },
+  { key: "8" },
+  { key: "9" },
+  { key: "×", name: "Multiply", role: "fn" },
+  { key: "4" },
+  { key: "5" },
+  { key: "6" },
+  { key: "−", name: "Subtract", role: "fn" },
+  { key: "1" },
+  { key: "2" },
+  { key: "3" },
+  { key: "+", name: "Add", role: "fn" },
+  { key: "±", name: "Change sign" },
+  { key: "0" },
+  { key: ".", name: "Decimal point" },
+  { key: "=", name: "Equals", role: "eq" },
+] as const satisfies readonly { key: string; name?: string; role?: "fn" | "eq" }[];
+const Key = live ? "button" : "span";
+---
+
+<div class="calc" data-calc={live ? "" : undefined}>
+  <div class="calc-screen">
+    <p class="calc-history" data-calc-history></p>
+    <p class="calc-value" role={live ? "status" : undefined} data-calc-value>0</p>
+  </div>
+  <div class="calc-keys">
+    {
+      keys.map((item) => (
+        <Key
+          type={live ? "button" : undefined}
+          class:list={["calc-key", "role" in item && `calc-${item.role}`]}
+          aria-label={live && "name" in item ? item.name : undefined}
+          data-calc-key={live ? item.key : undefined}
+        >
+          {item.key === "back" ? <Icon name="delete" /> : item.key}
+        </Key>
+      ))
+    }
+  </div>
+</div>
