@@ -808,12 +808,12 @@ main:has(> .sheet:last-child) + footer {
   }
   /* Beside the phone, over nothing the window says. */
   .stage-zoom {
-    right: calc(4.96% + 16px);
+    right: calc(3.31% + 16px);
   }
   .stage-phone {
     right: 0;
     bottom: -32px;
-    width: 20.14%;
+    width: 18.75%;
   }
   .stage-phone > .phone {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
@@ -831,7 +831,7 @@ main:has(> .sheet:last-child) + footer {
     padding-right: 184px;
   }
   .stage-phone {
-    width: 232px;
+    width: 216px;
   }
 }
 

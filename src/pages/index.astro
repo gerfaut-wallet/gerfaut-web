@@ -29,7 +29,7 @@ const heroFull = await getImage({ src: hero, width: hero.width, quality: 90 });
 
 // On a small screen the phone of the hero is the first picture of the
 // page: fetched at once there, and only there.
-const heroPhoneSizes = "(min-width: 768px) 208px, 244px";
+const heroPhoneSizes = "(min-width: 768px) 194px, 244px";
 const heroPhone = await getImage({ src: androidWallet, widths: phoneWidths, sizes: heroPhoneSizes });
 ---
 
