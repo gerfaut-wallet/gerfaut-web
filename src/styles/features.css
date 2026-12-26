@@ -110,6 +110,15 @@
     stroke-dashoffset: 0;
     transition: stroke-dashoffset var(--motion-slow) var(--ease-out-toundra);
   }
+  [data-wait] > ul::before,
+  [data-wait] li::before {
+    opacity: 0;
+  }
+  [data-drawn] > ul::before,
+  [data-drawn] li::before {
+    opacity: 1;
+    transition: opacity var(--motion-slow) var(--ease-out-toundra);
+  }
   [data-drawn] .imports-node ~ .imports-wire path {
     transition-delay: var(--motion-slow);
   }
@@ -324,13 +333,17 @@
 }
 .made > ol {
   display: grid;
-  max-height: 440px;
   flex: 1 1 auto;
   grid-auto-rows: 1fr;
   gap: 20px;
   padding: 0;
   margin: 0;
   list-style: none;
+}
+@media (min-width: 1024px) {
+  .made > ol {
+    max-height: 27.5rem;
+  }
 }
 .made li {
   position: relative;
@@ -473,6 +486,17 @@
   transform: translateX(20px);
 }
 
+/* Forced colours paint over the track and the knob: the browser draws its
+   own checkbox. */
+@media (forced-colors: active) {
+  .switch {
+    appearance: auto;
+  }
+  .switch::before {
+    display: none;
+  }
+}
+
 /* Under the fingerprints, the commands that make the comparison. Open,
    they take the whole width and the link goes under them. */
 .compare-foot {
@@ -493,6 +517,11 @@
 }
 .commands {
   padding-bottom: 12px;
+}
+.commands > p:first-child {
+  margin-top: 8px;
+  font-size: var(--text-body-sm);
+  color: var(--color-muted);
 }
 .commands h4 {
   margin-top: 16px;

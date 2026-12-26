@@ -4,7 +4,7 @@ import CodeBlock from "./CodeBlock.astro";
 import Fingerprint from "./Fingerprint.astro";
 import Icon from "./Icon.astro";
 import release from "../data/fingerprint.json";
-import { ownerUrl } from "../lib/github";
+import { ownerUrl, repoUrl } from "../lib/github";
 import { checkFile, checkSignature } from "../lib/release";
 
 /** Where a release comes from and how to check a file of it, on the grid
@@ -83,6 +83,11 @@ const steps = [
         <details>
           <summary class="disclosure"><Icon name="chevron-right" size={16} />The two commands, for Linux</summary>
           <div class="commands">
+            <p>
+              First put SHA256SUMS and SHA256SUMS.minisig, from the
+              <a href={repoUrl("gerfaut-desktop", "releases/latest")} class="link">release page</a>, in
+              the folder of your file.
+            </p>
             <h4>Did the author sign the list?</h4>
             <CodeBlock text={checkSignature} label="the minisign command" />
             <p class="command-says">Signature and comment signature verified</p>
