@@ -197,10 +197,10 @@
   }
   /* A drawing stretched to the width of the screen cannot be dashed: its
      dashes would be measured on the screen. It uncovers downwards. */
-  [data-wait] :is(.imports-gather, .imports-spread, .systems-split) {
+  [data-wait] :is(.imports-gather, .imports-spread, .systems-split, .systems-row) {
     clip-path: inset(-2px -2px 100%);
   }
-  [data-drawn] :is(.imports-gather, .imports-spread, .systems-split) {
+  [data-drawn] :is(.imports-gather, .imports-spread, .systems-split, .systems-row) {
     clip-path: inset(-2px);
     transition: clip-path var(--motion-slow) var(--ease-out-toundra);
   }
@@ -514,7 +514,10 @@
   .systems > ul {
     position: relative;
     grid-auto-rows: 1fr;
-    row-gap: 32px;
+    gap: 32px 24px;
+  }
+  .systems a {
+    padding-inline: 4px;
   }
   .systems > ul::before,
   .systems li:nth-child(n + 3)::before {
@@ -529,6 +532,7 @@
     border-left-width: 1px;
   }
   .systems > .systems-split {
+    width: calc(100% + 24px);
     stroke-width: 1;
   }
   .systems li:nth-child(n + 3) {
@@ -539,16 +543,21 @@
     height: 16px;
   }
   .systems li:nth-child(3)::before {
-    right: -4.5px;
+    right: -12.5px;
     left: 50%;
     border-width: 1px 0 0 1px;
     border-top-left-radius: 12px;
   }
   .systems li:nth-child(4)::before {
     right: 50%;
-    left: -4.5px;
+    left: -12.5px;
     border-width: 1px 1px 0 0;
     border-top-right-radius: 12px;
+  }
+}
+@media (max-width: 389px) {
+  .systems {
+    --text-sm: 0.8125rem;
   }
 }
 .systems-wire {
@@ -558,7 +567,8 @@
 .systems-wire path {
   vector-effect: non-scaling-stroke;
 }
-.systems-fan {
+.systems-fan,
+.systems-row {
   display: none;
 }
 @media (min-width: 768px) {
@@ -571,6 +581,16 @@
   }
   .systems-fan {
     display: block;
+    height: 96px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .systems > .systems-fan {
+    display: none;
+  }
+  .systems-row {
+    display: block;
+    width: calc(100% + 16px);
     height: 96px;
   }
 }
