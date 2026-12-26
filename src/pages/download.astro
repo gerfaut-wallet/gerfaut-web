@@ -1,205 +1,75 @@
 ---
 import CodeBlock from "../components/CodeBlock.astro";
+import Downloads from "../components/Downloads.astro";
+import FirstLaunch from "../components/FirstLaunch.astro";
 import Icon from "../components/Icon.astro";
 import Base from "../layouts/Base.astro";
 import Alert from "../components/ui/Alert.astro";
-import Badge from "../components/ui/Badge.astro";
 import Button from "../components/ui/Button.astro";
 import Card from "../components/ui/Card.astro";
-import CardHeader from "../components/ui/CardHeader.astro";
-import { ownerLabel, ownerUrl, repoUrl } from "../lib/github";
+import { repoUrl } from "../lib/github";
 import { checkFile, checkSignature, minisignKey } from "../lib/release";
+import "../styles/app.css";
+import "../styles/features.css";
+import "../styles/download.css";
 
-// Listed in this order whenever the list is written out by hand:
-// Android, then Linux, macOS, Windows. The visitor's own system is only
-// marked. `rows` is how many rows the card shows while it waits, as many
-// as the files it will list.
-const platforms = [
-  {
-    slot: "android",
-    name: "Android",
-    icon: "smartphone",
-    formats: "one .apk per processor",
-    rows: 2,
-    repo: "gerfaut-mobile",
-  },
-  {
-    slot: "linux",
-    name: "Linux",
-    icon: "square-terminal",
-    formats: ".AppImage, .deb and .rpm for x86_64",
-    rows: 3,
-    repo: "gerfaut-desktop",
-  },
-  {
-    slot: "macos",
-    name: "macOS",
-    icon: "laptop",
-    formats: ".app in a .zip archive",
-    rows: 1,
-    repo: "gerfaut-desktop",
-    firstLaunch:
-      "The app is not notarized by Apple, so macOS blocks it the first time. Open System Settings › Privacy & Security and click “Open Anyway”.",
-  },
-  {
-    slot: "windows",
-    name: "Windows",
-    icon: "monitor",
-    formats: ".exe installer",
-    rows: 1,
-    repo: "gerfaut-desktop",
-    firstLaunch:
-      "The installer is not code-signed, so SmartScreen may stop it. Click “More info”, then “Run anyway”.",
-  },
-] as const;
+// GitHub sends these addresses to the latest release, script or not.
+const checksums = [
+  { name: "Android", repo: "gerfaut-mobile" },
+  { name: "Desktop", repo: "gerfaut-desktop" },
+].map(({ name, repo }) => ({
+  name,
+  repo,
+  files: ["SHA256SUMS", "SHA256SUMS.minisig"].map((file) => ({
+    file,
+    href: repoUrl(repo, `releases/latest/download/${file}`),
+  })),
+}));
+
+// One is shown: that of the visitor's system, or Linux.
+const checks = [
+  { slot: "linux", title: "Check your file, on Linux", text: checkFile.linux },
+  { slot: "macos", title: "Check your file, on macOS", text: checkFile.macos },
+  { slot: "windows", title: "Check your file: PowerShell lists it if it matches", text: checkFile.windows },
+];
 ---
 
 <Base
   title="Download Gerfaut · Bitcoin watch-only wallet"
   description="Download Gerfaut for Android, Linux, macOS and Windows. Free and open source, with checksums signed by the author's minisign key."
 >
-  <section class="dark-island pt-10 pb-10 md:pt-16 md:pb-12">
-    <div class="site-container text-center">
-      <h1 class="rise hero-title">Download Gerfaut</h1>
-      <p class="rise rise-2 mx-auto mt-5 max-w-xl text-lg text-balance text-muted">
-        Free and open source. Every release ships with checksums signed by
-        the author's minisign key.
-      </p>
-      {/* The way to the list, or the file itself once the script knows the
-          system: the same place holds both, so nothing under it moves. */}
-      <div class="rise rise-3 take mt-7">
-        <div data-take-choose>
-          <p id="choose-heading">Choose your system</p>
-          <ul class="system-row" aria-labelledby="choose-heading">
-            {
-              platforms.map(({ slot, name, icon }) => (
-                <li>
-                  <a href={`#${slot}`}>
-                    <Icon name={icon} size={20} />
-                    {name}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-        <div class="flex flex-col items-center" data-take hidden>
-          <Button href="#systems" size="wide" icon="download" data-take-file>Download</Button>
-          <div class="reading take-file">
-            <p class="take-name font-data" data-take-name></p>
-            <p class="text-muted" data-take-note></p>
-          </div>
-          <Button href="#systems" variant="quiet" icon="arrow-down" class="mt-1">
-            Other systems and files
-          </Button>
-        </div>
+  <section class="dark-island pt-10 pb-12 md:pt-16 md:pb-16">
+    <div class="site-container">
+      <div class="text-center">
+        <h1 class="rise hero-title">Download Gerfaut</h1>
+      </div>
+      <Downloads />
+      <div class="downloads-foot">
+        {/* What the beta means for someone about to download, said once.
+            Gone with the first stable release. */}
+        <Alert title="Public beta." data-beta-note>
+          Gerfaut cannot move your bitcoin, but it is new: check addresses and
+          amounts on your signing device. Report a problem:
+          <a href={repoUrl("gerfaut-mobile", "issues")} class="beta-link" aria-label="Android issues">Android</a>,
+          <a href={repoUrl("gerfaut-desktop", "issues")} class="beta-link" aria-label="desktop issues">desktop</a>.
+        </Alert>
+        <p class="text-sm text-muted">
+          Release notes and older versions:
+          <a href={repoUrl("gerfaut-mobile", "releases")} class="link" aria-label="Android versions">Android</a>,
+          <a href={repoUrl("gerfaut-desktop", "releases")} class="link" aria-label="desktop versions">desktop</a>
+        </p>
       </div>
     </div>
   </section>
 
   <div class="sheet py-6 md:py-10">
-    <section id="systems" class="py-4 md:py-6">
+    <section class="section" aria-labelledby="open-heading">
       <div class="site-container">
-        {/* What the beta means for someone about to download, said once
-            above the files. Gone with the first stable release. */}
-        <Alert title="Public beta." class="mx-auto max-w-3xl" data-beta-note>
-          Gerfaut cannot move your bitcoin, but it is new: check addresses and
-          amounts on your signing device. Found a problem? Open an issue for the
-          <a
-            href={repoUrl("gerfaut-mobile", "issues")}
-            class="beta-link">mobile app</a
-          >
-          or the
-          <a
-            href={repoUrl("gerfaut-desktop", "issues")}
-            class="beta-link">desktop app</a
-          >.
-        </Alert>
-
-        <div class="mt-8 grid gap-4">
-          {
-            platforms.map((platform) => (
-              <Card
-                id={platform.slot}
-                class="platform"
-                data-platform={platform.slot}
-              >
-                <CardHeader icon={platform.icon} title={platform.name} description={platform.formats}>
-                  <Fragment slot="action">
-                    <Badge class="hidden" data-platform-current>Your system</Badge>
-                    <span
-                      class="font-data hidden rounded-sm bg-sunken px-2 py-1 text-data text-muted"
-                      data-release-version={platform.slot}
-                    />
-                  </Fragment>
-                </CardHeader>
-                <div
-                  class="platform-files"
-                  data-release={platform.slot}
-                  aria-live="polite"
-                >
-                  {/* As tall as the list that takes its place. */}
-                  <div data-state="loading" class="space-y-2" hidden>
-                    <p class="file-wait">Checking the latest release&hellip;</p>
-                    {Array.from({ length: platform.rows - 1 }, () => <div class="file-wait" />)}
-                  </div>
-                  <div data-state="empty" class="file-none" hidden>
-                    <p class="text-sm font-medium">No release yet.</p>
-                    <p class="mt-1 text-sm text-muted">
-                      Follow the project on
-                      <a href={ownerUrl} class="link">
-                        GitHub</a
-                      >.
-                    </p>
-                  </div>
-                  <div data-state="missing" class="file-none" hidden>
-                    <p class="text-sm font-medium">
-                      <span data-missing-version>This release</span> has no
-                      {platform.name} build.
-                    </p>
-                    <p class="mt-1 text-sm text-muted">
-                      Its notes and the earlier builds are on the
-                      <a
-                        href={repoUrl(platform.repo, "releases")}
-                        class="link">releases page</a
-                      >.
-                    </p>
-                  </div>
-                  {/* Shown before the script runs and without it, as well as
-                      when GitHub gives no usable answer: it says where the
-                      files are, not that something failed. */}
-                  <div data-state="elsewhere" class="file-none">
-                    <p class="text-sm font-medium">The files are on GitHub.</p>
-                    <p class="mt-1 text-sm text-muted">
-                      Get them from the
-                      <a
-                        href={repoUrl(platform.repo, "releases/latest")}
-                        class="link">release page</a
-                      >.
-                    </p>
-                  </div>
-                  <ul data-state="list" hidden class="space-y-2" />
-                </div>
-                {
-                  "firstLaunch" in platform && (
-                    <p class="platform-note" data-first-launch>
-                      <span class="font-medium text-text">First launch.</span>{" "}
-                      {platform.firstLaunch}
-                    </p>
-                  )
-                }
-              </Card>
-            ))
-          }
-        </div>
-
-        <p class="mx-auto mt-8 max-w-xl text-center text-sm text-muted">
-          Every release and its notes are on
-          <a href={ownerUrl} class="link"
-            >{ownerLabel}</a
-          >. The apps tell you when a new one is out; turn this off in
-          Settings › About.
-        </p>
+        <h2 id="open-heading" class="section-title two-tone">
+          Open it the first time.
+          <span>Your system may stop it once.</span>
+        </h2>
+        <FirstLaunch />
       </div>
     </section>
   </div>
@@ -211,390 +81,60 @@ const platforms = [
   >
     <div class="site-container beside items-start">
       <div class="max-w-lg">
-        <h2 id="verify-heading" class="section-title">Verify your download</h2>
-        <p class="mt-4 text-muted">
-          Two commands prove your file is the one the author published,
-          shown here for Linux. First download
-          <span class="font-data text-data text-text">SHA256SUMS</span> and its signature
-          from the
-          <a
-            href={repoUrl("gerfaut-mobile", "releases/latest")}
-            class="link">mobile</a
-          >
-          or
-          <a
-            href={repoUrl("gerfaut-desktop", "releases/latest")}
-            class="link">desktop</a
-          > release page into the folder of your file.
+        <h2 id="verify-heading" class="section-title two-tone">
+          Check your file.
+          <span>Two commands prove who published it.</span>
+        </h2>
+        <p class="mt-5 text-muted">
+          Install <a href="https://jedisct1.github.io/minisign/" class="link">minisign</a>, then put the checksums and their signature next to
+          your file.
         </p>
+        <dl class="checksums">
+          {
+            checksums.map(({ name, repo, files }) => (
+              <div data-sums={repo}>
+                <dt>{name}</dt>
+                {files.map(({ file, href }) => (
+                  <dd>
+                    <a href={href} class="link-quiet font-data" aria-label={`${file}, ${name}`}>
+                      <Icon name="download" size={16} />
+                      {file}
+                    </a>
+                  </dd>
+                ))}
+              </div>
+            ))
+          }
+        </dl>
         <Button
           href="https://gerfaut-wallet.com/docs/getting-started/verify-your-download"
           external
           class="mt-6"
         >
-          Read the guide for every system
+          Guide for every system
         </Button>
       </div>
       <Card class="min-w-0 p-4 sm:p-6">
-        <h3 class="text-sm font-medium">
-          1. Check the signature of the checksum file
-        </h3>
-        <CodeBlock
-          text={checkSignature}
-          label="the minisign command"
-        />
-        <h3 class="mt-6 text-sm font-medium">2. Check the file you downloaded</h3>
-        <CodeBlock
-          text={checkFile}
-          label="the sha256sum command"
-        />
+        <h3 class="text-sm font-medium tabular-nums">1. Check the signature</h3>
+        <CodeBlock text={checkSignature} label="the minisign command" />
+        {
+          checks.map(({ slot, title, text }) => (
+            <div data-check={slot} hidden={slot !== "linux"}>
+              <h3 class="mt-6 text-sm font-medium tabular-nums">2. {title}</h3>
+              <CodeBlock text={text} label="the command that checks your file" />
+            </div>
+          ))
+        }
         <h3 class="mt-6 text-sm font-medium">Author's minisign public key</h3>
         <CodeBlock text={minisignKey} label="the minisign public key" />
-        <p id="copy-said" class="sr-only" role="status"></p>
       </Card>
     </div>
   </section>
-  <template id="disclosure-icon"><Icon name="chevron-right" size={16} /></template>
-  <template id="download-icon"><Icon name="download" size={16} /></template>
+  <p id="copy-said" class="sr-only" role="status"></p>
 </Base>
 
 <script>
   import { startCopy } from "../lib/copy";
-  import { detectPlatform } from "../lib/platform";
-  import { latestReleaseApi, releaseDownloadPath } from "../lib/github";
-
-  type Asset = { name: string; browser_download_url: string; size: number };
-  type Release = { tag_name: string; assets: Asset[] };
-
-  // A slot lists every asset its pattern matches. `variants` puts them in
-  // order and says what each one is for, since a name like
-  // Gerfaut-0.1.0-1.x86_64.rpm or armeabi-v7a answers nobody's question.
-  // With `fold`, the first variant is the one almost everyone wants and
-  // the rest fold away: Android ships one build per processor.
-  //
-  // The files of a release, as the release workflow of gerfaut-desktop
-  // names them: Gerfaut_<version>_amd64.AppImage,
-  // Gerfaut_<version>_amd64.deb, Gerfaut-<version>-1.x86_64.rpm,
-  // Gerfaut_<version>_x64-setup.exe and Gerfaut_<version>_universal.zip,
-  // which holds Gerfaut.app. Android: one .apk per processor.
-  type Variant = { pattern: RegExp; note: string };
-  type Matcher = {
-    repo: string;
-    pattern: RegExp;
-    variants?: Variant[];
-    fold?: boolean;
-  };
-
-  const matchers: Record<string, Matcher> = {
-    linux: {
-      repo: "gerfaut-desktop",
-      pattern: /\.(appimage|deb|rpm)$/i,
-      variants: [
-        { pattern: /\.appimage$/i, note: "Any distribution with glibc 2.35 or newer: make it executable, then run it" },
-        { pattern: /\.deb$/i, note: "Debian 12, Ubuntu 22.04 and newer, and their derivatives" },
-        { pattern: /\.rpm$/i, note: "Fedora" },
-      ],
-    },
-    windows: {
-      repo: "gerfaut-desktop",
-      pattern: /\.exe$/i,
-      variants: [{ pattern: /\.exe$/i, note: "Installer for 64-bit Windows" }],
-    },
-    macos: {
-      repo: "gerfaut-desktop",
-      pattern: /\.zip$/i,
-      variants: [
-        {
-          pattern: /\.zip$/i,
-          note: "Apple Silicon and Intel: unzip it, then move Gerfaut to Applications",
-        },
-      ],
-    },
-    android: {
-      repo: "gerfaut-mobile",
-      pattern: /\.apk$/i,
-      fold: true,
-      variants: [
-        { pattern: /arm64-v8a/i, note: "Almost every phone sold since 2017" },
-        { pattern: /armeabi-v7a/i, note: "Older 32-bit phones" },
-        { pattern: /x86_64/i, note: "Emulators and x86 tablets" },
-      ],
-    },
-  };
-
-  // The chevron of a disclosure and the arrow of a file, drawn once in
-  // the page: the script only copies them.
-  const disclosureIcon = document.querySelector<HTMLTemplateElement>("#disclosure-icon");
-  const downloadIcon = document.querySelector<HTMLTemplateElement>("#download-icon");
-
-  function setState(slot: Element, state: string) {
-    for (const panel of slot.querySelectorAll<HTMLElement>("[data-state]")) {
-      panel.hidden = panel.dataset.state !== state;
-    }
-  }
-
-  function formatSize(bytes: number): string {
-    const mb = bytes / (1024 * 1024);
-    return mb >= 100 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
-  }
-
-  // What GitHub said about the latest release: the release itself,
-  // "none" when there is no release yet (a 404), or "error" when the
-  // answer never came or made no sense: offline, rate limited, down.
-  type Latest = Release | "none" | "error";
-
-  // GitHub answers in well under a second. A request still open after
-  // ten is not going to answer, and the card points at the release page
-  // instead of reading "Checking" for as long as the browser waits.
-  const PATIENCE = 10_000;
-
-  async function latest(repo: string): Promise<Latest> {
-    try {
-      const res = await fetch(
-        latestReleaseApi(repo),
-        {
-          headers: { Accept: "application/vnd.github+json" },
-          // Safari before 16 has no AbortSignal.timeout: there the card
-          // waits as long as the browser does, rather than never listing.
-          signal:
-            typeof AbortSignal.timeout === "function"
-              ? AbortSignal.timeout(PATIENCE)
-              : undefined,
-        },
-      );
-      if (res.status === 404) return "none";
-      if (!res.ok) return "error";
-      const release = (await res.json()) as Release;
-      return Array.isArray(release.assets) ? release : "error";
-    } catch {
-      return "error";
-    }
-  }
-
-  // One downloadable file: its name, what it is for, and its weight.
-  function row(asset: Asset, note?: string): HTMLLIElement {
-    const item = document.createElement("li");
-    const link = document.createElement("a");
-    link.href = asset.browser_download_url;
-    link.className = "file-row";
-    const text = document.createElement("span");
-    // On a phone the name takes the whole line, so that it shows on one,
-    // and the weight and the arrow close the row on the right.
-    text.className = "min-w-0 basis-full sm:flex-1 sm:basis-0";
-    const label = document.createElement("span");
-    // Wrapped, not cut: the end of a name is what tells two files apart.
-    // A name too long for its row breaks after a dash or an underscore,
-    // and inside a word only when even that leaves it too long.
-    label.className = "font-data block text-data wrap-anywhere";
-    const parts = asset.name.match(/[^-_]*[-_]?/g) ?? [asset.name];
-    for (const [index, part] of parts.filter(Boolean).entries()) {
-      if (index > 0) label.append(document.createElement("wbr"));
-      label.append(part);
-    }
-    text.append(label);
-    if (note) {
-      const hint = document.createElement("span");
-      hint.className = "file-hint mt-0.5 block text-pretty";
-      hint.textContent = note;
-      text.append(hint);
-    }
-    const size = document.createElement("span");
-    size.className = "file-hint ml-auto shrink-0 tabular-nums";
-    size.textContent = formatSize(asset.size);
-    link.append(text, size);
-    const arrow = downloadIcon?.content.firstElementChild?.cloneNode(true);
-    if (arrow) link.append(arrow);
-    item.append(link);
-    return item;
-  }
-
-  // Orders the assets the way the variants are declared, unmatched last,
-  // and carries each one's note along.
-  function ordered(
-    assets: Asset[],
-    variants?: Variant[],
-  ): { asset: Asset; note?: string }[] {
-    if (!variants) return assets.map((asset) => ({ asset }));
-    const rank = (asset: Asset) => {
-      const index = variants.findIndex((v) => v.pattern.test(asset.name));
-      return index === -1 ? variants.length : index;
-    };
-    return [...assets]
-      .sort((a, b) => rank(a) - rank(b))
-      .map((asset) => ({ asset, note: variants[rank(asset)]?.note }));
-  }
-
-  // A link only ever leads to this repository's release files, whatever
-  // the answer says. The address is parsed first, so "..", "%2e%2e" or a
-  // backslash in it cannot step out of the release folder.
-  function releaseFile(repo: string, address: unknown): string | null {
-    if (typeof address !== "string") return null;
-    let url: URL;
-    try {
-      url = new URL(address);
-    } catch {
-      return null;
-    }
-    const folder = releaseDownloadPath(repo);
-    if (url.origin !== "https://github.com" || !url.pathname.startsWith(folder)) {
-      return null;
-    }
-    return url.href;
-  }
-
-  // The top of the page offers the file most visitors of a system want,
-  // the first of its card. The system is known at once, and with it what
-  // to know before the first launch; the file follows with the release.
-  // When GitHub gives none, the button goes where the card goes.
-  const offers = new Map<string, Asset>();
-  let mine: string | undefined;
-  let asked = false;
-  function offer() {
-    const card = document.querySelector<HTMLElement>(`[data-platform="${mine}"]`);
-    const block = document.querySelector<HTMLElement>("[data-take]");
-    const button = block?.querySelector<HTMLAnchorElement>("[data-take-file]");
-    const name = block?.querySelector<HTMLElement>("[data-take-name]");
-    if (!mine || !card || !block || !button || !name) return;
-    const label = button.querySelector("span");
-    if (label) label.textContent = `Download for ${card.querySelector("h2")?.textContent?.trim()}`;
-    const link = asked ? card.querySelector<HTMLAnchorElement>("[data-state]:not([hidden]) a") : null;
-    button.href = link?.href ?? `#${mine}`;
-    const found = offers.get(mine);
-    if (found) {
-      const file = document.createElement("span");
-      file.textContent = found.name;
-      const size = document.createElement("span");
-      size.className = "text-muted whitespace-nowrap";
-      size.textContent = formatSize(found.size);
-      name.replaceChildren(file, size);
-    }
-    // Its line waits for the answer, and leaves when there is no file.
-    name.hidden = asked && !found;
-    // What stops a first launch matters more than what the file is for.
-    const launch = card.querySelector("[data-first-launch]")?.cloneNode(true);
-    block
-      .querySelector("[data-take-note]")
-      ?.replaceChildren(...(launch ? launch.childNodes : [matchers[mine]?.variants?.[0]?.note ?? ""]));
-    document.querySelector<HTMLElement>("[data-take-choose]")?.setAttribute("hidden", "");
-    block.hidden = false;
-  }
-
-  // Every state but the list ends on a link to GitHub: no release yet,
-  // a release without a file for this system, or no answer at all.
-  function render(name: string, release: Latest) {
-    const slot = document.querySelector(`[data-release="${name}"]`);
-    if (!slot) return;
-    if (release === "none" || release === "error") {
-      setState(slot, release === "none" ? "empty" : "elsewhere");
-      return;
-    }
-    // An entry that is not a file, or a file whose name or size is not
-    // what GitHub sends, is left out, so that one odd entry cannot stop
-    // the whole card from drawing.
-    const named = release.assets.filter(
-      (asset) =>
-        typeof asset === "object" &&
-        asset !== null &&
-        typeof asset.name === "string" &&
-        typeof asset.size === "number" &&
-        matchers[name]?.pattern.test(asset.name),
-    );
-    const assets = named.flatMap((asset) => {
-      const href = releaseFile(matchers[name]?.repo ?? "", asset.browser_download_url);
-      return href ? [{ ...asset, browser_download_url: href }] : [];
-    });
-    // Files GitHub lists but whose address leaves the release folder: the
-    // card sends the visitor to the releases page rather than to them.
-    if (named.length > 0 && assets.length === 0) {
-      setState(slot, "elsewhere");
-      return;
-    }
-    if (assets.length === 0) {
-      const named = slot.querySelector<HTMLElement>("[data-missing-version]");
-      if (named) named.textContent = release.tag_name;
-      setState(slot, "missing");
-      return;
-    }
-    const version = document.querySelector<HTMLElement>(
-      `[data-release-version="${name}"]`,
-    );
-    if (version) {
-      version.textContent = release.tag_name;
-      version.hidden = false;
-      version.classList.remove("hidden");
-    }
-    const list = slot.querySelector<HTMLElement>('[data-state="list"]');
-    if (!list) return;
-    list.textContent = "";
-    const variants = matchers[name]?.variants;
-    const fold = matchers[name]?.fold ?? false;
-    const entries = ordered(assets, variants);
-    if (entries[0]) offers.set(name, entries[0].asset);
-    // Files for different systems all stay in view. Files for different
-    // processors fold: only the first is offered outright, since three
-    // processor names side by side turn a download into a quiz.
-    const shown = fold ? entries.slice(0, 1) : entries;
-    const folded = fold ? entries.slice(1) : [];
-    for (const { asset, note } of shown) list.append(row(asset, note));
-    if (folded.length > 0) {
-      const details = document.createElement("details");
-      details.className = "mt-2";
-      const summary = document.createElement("summary");
-      summary.className = "disclosure";
-      const chevron = disclosureIcon?.content.firstElementChild?.cloneNode(true);
-      if (chevron) summary.append(chevron);
-      summary.append(`Other architectures (${folded.length})`);
-      const inner = document.createElement("ul");
-      inner.className = "mt-2 space-y-2";
-      for (const { asset, note } of folded) inner.append(row(asset, note));
-      details.append(summary, inner);
-      const item = document.createElement("li");
-      item.append(details);
-      list.append(item);
-    }
-    setState(slot, "list");
-  }
-
-  async function load() {
-    for (const slot of document.querySelectorAll("[data-release]")) {
-      setState(slot, "loading");
-    }
-    const [desktop, mobile] = await Promise.all([
-      latest("gerfaut-desktop"),
-      latest("gerfaut-mobile"),
-    ]);
-    render("android", mobile);
-    render("linux", desktop);
-    render("macos", desktop);
-    render("windows", desktop);
-    asked = true;
-    offer();
-  }
-
-  // The card of the visitor's system stands out: a Glacier border and a
-  // pill. The address names a platform when the home page sent the
-  // visitor here; otherwise the system is read from the browser.
-  function highlight(slot: string) {
-    const card = document.querySelector<HTMLElement>(`[data-platform="${slot}"]`);
-    if (!card) return;
-    card.classList.add("card-current");
-    card.querySelector<HTMLElement>("[data-platform-current]")?.classList.remove("hidden");
-    mine = slot;
-    offer();
-  }
-  const slots = Array.from(
-    document.querySelectorAll<HTMLElement>("[data-platform]"),
-    (card) => card.dataset.platform,
-  );
-  const named = window.location.hash.slice(1);
-  if (slots.includes(named)) highlight(named);
-  else {
-    detectPlatform().then((detected) => {
-      if (detected) highlight(detected.slot);
-    });
-  }
-
-  load();
 
   startCopy(document.getElementById("copy-said"));
 </script>

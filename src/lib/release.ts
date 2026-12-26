@@ -4,4 +4,11 @@ export const minisignKey = "RWTz3c4gUmglCX5Uvjthigz1ts3TS3ZSdhRNpFgOJRW/Wr4XjGlq
 
 export const checkSignature = `minisign -Vm SHA256SUMS -P ${minisignKey}`;
 
-export const checkFile = "sha256sum --check SHA256SUMS --ignore-missing";
+/** The same check with what each system has: the first two print OK after
+    the name of the file, PowerShell lists the file when its hash is in the
+    signed list, and nothing otherwise. */
+export const checkFile = {
+  linux: "sha256sum --check SHA256SUMS --ignore-missing",
+  macos: "shasum -a 256 --check SHA256SUMS --ignore-missing",
+  windows: "Get-FileHash Gerfaut_*.exe | Where-Object { Select-String $_.Hash SHA256SUMS }",
+} as const;

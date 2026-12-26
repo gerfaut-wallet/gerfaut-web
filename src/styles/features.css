@@ -333,7 +333,7 @@
 .release .code-copy {
   margin: 0 0 4px;
 }
-.release .code-block {
+.tile .code-block {
   border: 1px solid var(--color-border);
   background: var(--color-surface);
 }

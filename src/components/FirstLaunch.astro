@@ -1,0 +1,65 @@
+---
+import CodeBlock from "./CodeBlock.astro";
+import Icon from "./Icon.astro";
+import Mark from "./Mark.astro";
+
+/** What may stop the first launch on each system, on the grid of the home
+    page: the title says what to click, and the piece under it shows where.
+    The pieces are drawings of the system's own screens, in our colours, so
+    they are hidden from screen readers: the words say the same. */
+---
+
+<ul class="glance first-launch">
+  <li class="tile tile-5" id="open-android">
+    <div class="tile-words">
+      <h3>On Android, allow your browser</h3>
+      <p>Then open the file again.</p>
+    </div>
+    <div class="system-box" aria-hidden="true">
+      <p class="system-box-row">
+        <span class="font-medium">Allow from this source</span>
+        <span class="system-box-switch"></span>
+      </p>
+    </div>
+  </li>
+  <li class="tile tile-7" id="open-linux">
+    <div class="tile-words">
+      <h3>On Linux, make it executable</h3>
+      <p>The AppImage also needs <span class="font-data text-data">fuse3</span>.</p>
+    </div>
+    <CodeBlock text="chmod +x Gerfaut_*.AppImage" label="the command that makes the AppImage executable" />
+  </li>
+  <li class="tile tile-7" id="open-macos">
+    <div class="tile-words">
+      <h3>On macOS, click Open Anyway</h3>
+      <p>
+        Unzip Gerfaut, move it to Applications and open it. Apple has not notarized it: the button is in System
+        Settings &rsaquo; <span class="whitespace-nowrap">Privacy &amp; Security</span>.
+      </p>
+    </div>
+    <div class="system-box" aria-hidden="true">
+      <p class="font-medium">Privacy &amp; Security</p>
+      <p class="system-box-row">
+        <span class="flex items-center gap-3">
+          <Mark class="h-auto w-7 shrink-0 text-primary" />
+          &ldquo;Gerfaut&rdquo; was blocked to protect your Mac.
+        </span>
+        <span class="system-box-click ml-auto">Open Anyway</span>
+      </p>
+    </div>
+  </li>
+  <li class="tile tile-5" id="open-windows">
+    <div class="tile-words">
+      <h3>On Windows, click Run anyway</h3>
+      <p>The installer is not code-signed. Click More info first.</p>
+    </div>
+    <div class="system-box" aria-hidden="true">
+      <p class="font-medium">Windows protected your PC</p>
+      <p class="system-box-row">
+        <span class="underline underline-offset-2">More info</span>
+        <Icon name="chevron-right" size={16} class="text-muted" />
+        <span class="system-box-click ml-auto">Run anyway</span>
+      </p>
+    </div>
+  </li>
+</ul>
