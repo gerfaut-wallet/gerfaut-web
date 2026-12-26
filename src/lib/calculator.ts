@@ -15,7 +15,7 @@ const operations: Record<string, (a: number, b: number) => number> = {
 };
 
 const format = (n: number) =>
-  Number.isFinite(n) ? String(Number(n.toPrecision(10))).replace("-", "−") : "Error";
+  Number.isFinite(n) ? String(Number(n.toPrecision(12))).replace("-", "−") : "Error";
 const parse = (text: string) => Number(text.replace("−", "-"));
 
 export function createCalculator(): (key: string) => Calculator {
