@@ -197,13 +197,14 @@
 .flow-fee > .flow-amount {
   grid-column: 1;
 }
-/* Under this width the app shortens what names a branch. */
-@container (max-width: 589px) {
-  .flow-long {
-    display: none;
-  }
+/* When the diagram is narrow, the app shortens what names a branch. */
+.flow-long {
+  display: none;
 }
 @container (min-width: 590px) {
+  .flow-long {
+    display: inline;
+  }
   .flow-short {
     display: none;
   }
