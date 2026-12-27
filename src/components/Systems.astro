@@ -10,10 +10,27 @@ const systems = [
   { slot: "macos", name: "macOS", files: ".app in a .zip" },
   { slot: "windows", name: "Windows", files: ".exe installer" },
 ] as const;
+
+// On a tablet, the four wires leave the falcon side by side. The drawing is
+// one gap wider than the row, so that each eighth is the middle of a box.
+const row = [
+  [47, 12.5],
+  [49, 37.5],
+  [51, 62.5],
+  [53, 87.5],
+];
 ---
 
 <div class="systems" data-wires>
   <Fan slots={systems.map((system) => system.slot)} />
+  <svg
+    class="wire wire-mine systems-wire systems-row"
+    viewBox="0 0 100 96"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    {row.map(([from, to]) => <path d={`M${from} 0C${from} 56 ${to} 40 ${to} 96`} />)}
+  </svg>
   <ul aria-label="Gerfaut runs on">
     {
       systems.map((system) => (

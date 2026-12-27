@@ -122,6 +122,14 @@ const checks = [
             <div data-check={slot} hidden={slot !== "linux"}>
               <h3 class="mt-6 text-sm font-medium tabular-nums">2. {title}</h3>
               <CodeBlock text={text} label="the command that checks your file" />
+              {/* The checksum is that of the .zip, not of what is in it. */}
+              {slot === "macos" && (
+                <p class="mt-3 text-sm text-muted">
+                  If Safari already unzipped the file, turn off
+                  <span class="font-medium text-text">Open &ldquo;safe&rdquo; files after downloading</span> in Safari &rsaquo; Settings &rsaquo;
+                  General, then download the file again.
+                </p>
+              )}
             </div>
           ))
         }

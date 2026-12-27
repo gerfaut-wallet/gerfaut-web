@@ -118,6 +118,7 @@
   }
   .downloads .systems-split {
     display: block;
+    width: calc(100% + 16px);
   }
   .files:nth-child(-n + 2)::before {
     display: none;

@@ -28,16 +28,20 @@ const middle = (i: number) => 138 + i * 292;
     ))
   }
 </svg>
-{/* On a small screen, two columns and a gap of 8px. */}
+{/* On a small screen, two columns: the drawing is one gap wider than they are,
+    so that a quarter of it is the middle of a column. */}
 <svg
   class="wire wire-mine systems-wire systems-split"
-  viewBox="0 0 358 56"
+  viewBox="0 0 100 56"
   preserveAspectRatio="none"
   aria-hidden="true"
 >
   {
-    [87.5, 270.5].map((x, i) => (
-      <path data-column={i} pathLength="1" d={`M179 0C179 34 ${x} 20 ${x} 56`} />
+    [
+      [46.7, 25],
+      [53.3, 75],
+    ].map(([from, to], i) => (
+      <path data-column={i} pathLength="1" d={`M${from} 0C${from} 34 ${to} 20 ${to} 56`} />
     ))
   }
 </svg>

@@ -26,15 +26,23 @@ const left = sources.map((_, i) => 36 + i * 72);
 const right = wallets.map((_, i) => 48 + i * 88);
 const wire = (from: number, to: number) => `M0 ${from}C80 ${from} 80 ${to} 160 ${to}`;
 
-// Under 1024px the drawing goes down. The wires leave the foot of the list,
-// a fifth of its width apart, and open again over two rows of two cards,
-// 72px tall and 12px apart: the last two go between the columns.
-const gather = sources.map((_, i) => `M${10 + i * 20} 0C${10 + i * 20} 34 50 20 50 56`);
+// Under 1024px the drawing goes down, and no wire touches another. Those of
+// the list leave its foot a fifth of its width apart and land side by side on
+// the falcon, a little under its edge; the inner two turn first, to stay clear
+// of the outer two. Below, two open over the first row of cards, and one trunk
+// goes down between the columns to fork into the second: cards 72px tall, rows
+// 12px apart.
+const gather = sources.map((_, i) => {
+  const from = 10 + i * 20;
+  const to = 45 + i * 2.5;
+  const [leave, land] = i % 4 === 0 ? [38, 22] : [24, 10];
+  return `M${from} 0C${from} ${leave} ${to} ${land} ${to} 56V60`;
+});
 const spread = [
-  "M50 0C50 28 23.5 18 23.5 48",
-  "M50 0C50 28 76.5 18 76.5 48",
-  "M49 0V152Q49 168 46 168",
-  "M51 0V152Q51 168 54 168",
+  "M45 0C45 28 23.5 18 23.5 48",
+  "M55 0C55 28 76.5 18 76.5 48",
+  "M50 0V154Q50 168 46.7 168H45",
+  "M50 154Q50 168 53.3 168H55",
 ];
 ---
 

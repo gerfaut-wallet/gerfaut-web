@@ -90,7 +90,7 @@
     width: 100%;
     height: 56px;
   }
-  /* The last two wires go on between the cards. */
+  /* The trunk goes on between the cards. */
   .imports-spread {
     height: 168px;
     margin-bottom: -120px;
@@ -99,18 +99,24 @@
   .imports-spread path {
     vector-effect: non-scaling-stroke;
   }
+  /* Over the ends of the wires, which the clip of their entrance would
+     otherwise bring to the front. */
+  .imports > .imports-node,
+  .imports-to {
+    position: relative;
+  }
   .imports > .imports-node {
     width: 64px;
     height: 64px;
   }
   .imports-to {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px 6%;
+    gap: 12px max(24px, 6%);
   }
   .imports-to > li {
     height: auto;
     min-height: 72px;
-    padding-inline: 12px;
+    padding-inline: 10px;
     overflow-wrap: anywhere;
   }
   .imports-amount {
@@ -127,7 +133,7 @@
     font-size: 0.875rem;
   }
   .imports-to > li {
-    padding-inline: 8px;
+    padding-inline: 6px;
     font-size: 0.875rem;
   }
   .imports-to > li > :first-child {
@@ -141,6 +147,10 @@
 @media (min-width: 768px) and (max-width: 1023px) {
   .imports {
     max-width: 560px;
+  }
+  .imports > .imports-node {
+    width: 80px;
+    height: 80px;
   }
 }
 @media (min-width: 1024px) {
@@ -163,6 +173,15 @@
     padding: 0 16px 0 0;
   }
 }
+/* The longest specimen stays clear of its wire in the narrowest columns. */
+@media (min-width: 1024px) and (max-width: 1059px) {
+  .imports .imports-from {
+    --text-data: 0.75rem;
+  }
+  .imports-from > li {
+    column-gap: 12px;
+  }
+}
 
 /* The wires draw themselves once, when they come on screen. */
 @media (prefers-reduced-motion: no-preference) {
@@ -178,10 +197,10 @@
   }
   /* A drawing stretched to the width of the screen cannot be dashed: its
      dashes would be measured on the screen. It uncovers downwards. */
-  [data-wait] :is(.imports-gather, .imports-spread, .systems-split) {
+  [data-wait] :is(.imports-gather, .imports-spread, .systems-split, .systems-row) {
     clip-path: inset(-2px -2px 100%);
   }
-  [data-drawn] :is(.imports-gather, .imports-spread, .systems-split) {
+  [data-drawn] :is(.imports-gather, .imports-spread, .systems-split, .systems-row) {
     clip-path: inset(-2px);
     transition: clip-path var(--motion-slow) var(--ease-out-toundra);
   }
@@ -495,7 +514,10 @@
   .systems > ul {
     position: relative;
     grid-auto-rows: 1fr;
-    row-gap: 32px;
+    gap: 32px 24px;
+  }
+  .systems a {
+    padding-inline: 4px;
   }
   .systems > ul::before,
   .systems li:nth-child(n + 3)::before {
@@ -510,6 +532,7 @@
     border-left-width: 1px;
   }
   .systems > .systems-split {
+    width: calc(100% + 24px);
     stroke-width: 1;
   }
   .systems li:nth-child(n + 3) {
@@ -520,16 +543,21 @@
     height: 16px;
   }
   .systems li:nth-child(3)::before {
-    right: -4.5px;
+    right: -12.5px;
     left: 50%;
     border-width: 1px 0 0 1px;
     border-top-left-radius: 12px;
   }
   .systems li:nth-child(4)::before {
     right: 50%;
-    left: -4.5px;
+    left: -12.5px;
     border-width: 1px 1px 0 0;
     border-top-right-radius: 12px;
+  }
+}
+@media (max-width: 389px) {
+  .systems {
+    --text-sm: 0.8125rem;
   }
 }
 .systems-wire {
@@ -539,7 +567,8 @@
 .systems-wire path {
   vector-effect: non-scaling-stroke;
 }
-.systems-fan {
+.systems-fan,
+.systems-row {
   display: none;
 }
 @media (min-width: 768px) {
@@ -552,6 +581,16 @@
   }
   .systems-fan {
     display: block;
+    height: 96px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .systems > .systems-fan {
+    display: none;
+  }
+  .systems-row {
+    display: block;
+    width: calc(100% + 16px);
     height: 96px;
   }
 }
