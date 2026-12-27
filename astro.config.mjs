@@ -2,8 +2,19 @@
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { readRelease } from "./scripts/releases.mjs";
 import { redirectsFile } from "./src/lib/github.ts";
+
+/** The release candidate one app is offered, read from the file the app
+    itself reads: the redirect and the offer always name the same one.
+    @param {string} app */
+function candidate(app) {
+  const file = new URL(`public/releases/${app}.json`, import.meta.url);
+  const release = readRelease(readFileSync(file, "utf8"));
+  if (release.problem) throw new Error(`${app}.json: ${release.problem}`);
+  return release.candidate;
+}
 
 /** Writes _redirects into the built site, from the owner in
     src/lib/github.ts, so that the addresses the apps open follow the
@@ -13,7 +24,8 @@ const redirects = {
   hooks: {
     /** @param {{ dir: URL }} options */
     "astro:build:done": ({ dir }) => {
-      writeFileSync(new URL("_redirects", dir), redirectsFile());
+      const candidates = { desktop: candidate("desktop"), android: candidate("android") };
+      writeFileSync(new URL("_redirects", dir), redirectsFile(candidates));
     },
   },
 };
