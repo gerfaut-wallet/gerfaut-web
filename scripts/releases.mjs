@@ -2,6 +2,14 @@
 // check-releases.mjs brings the files and GitHub's answers.
 
 const tag = /^v(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$/;
+const candidateTag = /^(v[0-9.]+)-rc\.[1-9][0-9]{0,3}$/;
+
+/** The version vX.Y.Z-rc.N prepares, vX.Y.Z, or nothing when the text is
+    not the tag of a release candidate. */
+function releaseOf(text) {
+  const release = candidateTag.exec(text)?.[1];
+  return release !== undefined && tag.test(release) ? release : undefined;
+}
 
 /** The repository whose releases each file announces. */
 export const repositories = {
@@ -9,7 +17,10 @@ export const repositories = {
   "desktop.json": "gerfaut-desktop",
 };
 
-/** What is wrong with the text of one file, or the version it names. */
+/** What is wrong with the text of one file, or the version it names, and
+    the release candidate beside it when there is one. The candidate comes
+    after the release: one left there once its version is out, or older,
+    is refused. */
 export function readRelease(text) {
   let release;
   try {
@@ -20,14 +31,22 @@ export function readRelease(text) {
   if (release === null || typeof release !== "object" || Array.isArray(release)) {
     return { problem: "not an object" };
   }
-  const keys = Object.keys(release);
-  if (keys.length !== 1 || keys[0] !== "tag_name") {
-    return { problem: `holds ${JSON.stringify(keys)}, not only tag_name` };
+  const { tag_name: version, candidate_tag_name: candidate, ...others } = release;
+  if (Object.keys(others).length > 0) {
+    return { problem: `holds ${JSON.stringify(Object.keys(others))}, which no app reads` };
   }
-  if (typeof release.tag_name !== "string" || !tag.test(release.tag_name)) {
-    return { problem: `tag_name ${JSON.stringify(release.tag_name)} is not vX.Y.Z` };
+  if (typeof version !== "string" || !tag.test(version)) {
+    return { problem: `tag_name ${JSON.stringify(version)} is not vX.Y.Z` };
   }
-  return { version: release.tag_name };
+  if (!Object.hasOwn(release, "candidate_tag_name")) return { version };
+  const prepared = typeof candidate === "string" ? releaseOf(candidate) : undefined;
+  if (prepared === undefined) {
+    return { problem: `candidate_tag_name ${JSON.stringify(candidate)} is not vX.Y.Z-rc.N` };
+  }
+  if (!isAhead(prepared, version)) {
+    return { problem: `${candidate} does not come after ${version}: take it out` };
+  }
+  return { version, candidate };
 }
 
 /** Whether vX.Y.Z `a` is higher than `b`, number by number. */
@@ -50,16 +69,32 @@ export function readLatest(status, body) {
 
 /** The problem with announcing `version` when releases/latest gave
     `latest`, or the warning, or nothing. An older version is fine: the
-    site may follow a release later. When GitHub could not be asked, a
-    strict run fails and any other warns. */
+    site may follow a release later. */
 export function judge(version, latest, strict) {
   if (latest.problem) return { problem: latest.problem };
-  if (latest.unknown) {
-    const said = `${version} was not compared to a published release: ${latest.unknown}`;
-    return strict ? { problem: said } : { warning: said };
-  }
+  if (latest.unknown) return unsure(version, latest.unknown, strict);
   if (isAhead(version, latest.version)) {
     return { problem: `${version} is ahead of ${latest.version}, the latest published release` };
   }
   return {};
+}
+
+/** The problem with offering `candidate` when GitHub's answer for that
+    release is `status` and `body`, or the warning, or nothing. It has to
+    be published, as a pre-release: a release under that tag would show
+    on the download page. */
+export function judgeCandidate(candidate, status, body, strict) {
+  if (status === 404) return { problem: `${candidate} is not published` };
+  if (status !== 200) return unsure(candidate, `GitHub answered ${status}`, strict);
+  if (body?.tag_name !== candidate || body.draft !== false || body.prerelease !== true) {
+    return { problem: `${candidate} is not published as a pre-release` };
+  }
+  return {};
+}
+
+/** When GitHub could not be asked, a strict run fails and any other
+    warns. */
+export function unsure(version, why, strict) {
+  const said = `${version} was not compared to a published release: ${why}`;
+  return strict ? { problem: said } : { warning: said };
 }
