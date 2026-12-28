@@ -12,14 +12,12 @@ interface Props {
   src: ImageMetadata;
   alt: string;
   sizes: string;
-  loading?: "lazy" | "eager";
-  class?: string;
 }
 
-const { src, alt, sizes, loading = "lazy", class: className } = Astro.props;
+const { src, alt, sizes } = Astro.props;
 ---
 
-<span class:list={["phone", className]}>
-  <Image src={src} alt={alt} widths={phoneWidths} sizes={sizes} loading={loading} />
-  <img src={frame.src} alt="" width={frame.width} height={frame.height} loading={loading} />
+<span class="phone">
+  <Image src={src} alt={alt} widths={phoneWidths} sizes={sizes} loading="lazy" />
+  <img src={frame.src} alt="" width={frame.width} height={frame.height} loading="lazy" />
 </span>

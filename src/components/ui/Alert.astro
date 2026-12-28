@@ -1,5 +1,5 @@
 ---
-import type { ComponentProps, HTMLAttributes } from "astro/types";
+import type { HTMLAttributes } from "astro/types";
 import Icon from "../Icon.astro";
 
 /** A note worth reading before going on, in its own panel: a tinted
@@ -10,14 +10,13 @@ import Icon from "../Icon.astro";
     it carries no live role: a screen reader reads it in turn. */
 type Props = HTMLAttributes<"div"> & {
   title?: string;
-  icon?: ComponentProps<typeof Icon>["name"];
 };
 
-const { title, icon = "info", class: className, ...rest } = Astro.props;
+const { title, class: className, ...rest } = Astro.props;
 ---
 
 <div class:list={["alert alert-pending", className]} {...rest}>
-  <Icon name={icon} size={16} class="alert-icon" />
+  <Icon name="info" size={16} class="alert-icon" />
   <p>
     {title && <span class="font-medium">{title}</span>}{title && " "}<slot />
   </p>

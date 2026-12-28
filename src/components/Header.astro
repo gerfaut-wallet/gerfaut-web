@@ -59,7 +59,6 @@ const links = [
               <a
                 href={link.href}
                 class="nav-item"
-                aria-current={path === link.href ? "page" : undefined}
               >
                 <Icon name={link.icon} size={16} />
                 {link.label}
@@ -85,7 +84,7 @@ const links = [
         {
           links.map((link) => (
             <li>
-              <a href={link.href} aria-current={path === link.href ? "page" : undefined}>
+              <a href={link.href}>
                 <Icon name={link.icon} size={18} class="text-muted" />
                 {link.label}
               </a>
