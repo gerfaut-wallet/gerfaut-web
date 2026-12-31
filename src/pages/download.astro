@@ -64,6 +64,7 @@ const checks = [
     </section>
   </div>
 
+  {/* Installed apps open the page here: the id stays. */}
   <section
     id="verify"
     class="dark-island pt-16 pb-20 md:pt-24 md:pb-28"
@@ -80,6 +81,11 @@ const checks = [
           your file.
         </p>
         <Checksums apps={appsOf("current")} />
+        {appsOf("candidate").length > 0 && (
+          <p class="mt-4 text-sm text-muted">
+            For the release candidate, use <a href="#candidate" class="link">its own checksums</a>.
+          </p>
+        )}
         <Button
           href="https://gerfaut-wallet.com/docs/getting-started/verify-your-download"
           external
