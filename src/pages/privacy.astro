@@ -33,7 +33,7 @@ const leaves: Item[] = [
   },
   {
     term: "Links you open",
-    text: "Links to mempool.space, GitHub, this website, and on Android dontkillmyapp.com, open in your browser. In 0.1.0 and 0.1.1, so does the CoinGecko link beside its prices. That site sees your visit like any other.",
+    text: "Links to mempool.space, GitHub, this website, and on Android dontkillmyapp.com, open in your browser. In 0.1.0 and 0.1.1, so does the CoinGecko link beside its prices. That site sees your visit like any other. From 0.2.0-rc.4 on, the button that gets a new version has your browser download the file from this website, at an address that names your system and the kind of file.",
   },
 ];
 
@@ -168,8 +168,9 @@ const separator = (i: number, count: number) =>
         <p class="mt-3">
           gerfaut-wallet.com sets no cookie and runs no analytics.
           <a href="https://www.cloudflare.com/privacypolicy/" class="link">Cloudflare</a>
-          hosts it and sees your IP address. The download page asks the GitHub
-          API for the latest release from your browser.
+          hosts it and sees your IP address. The files of the apps come from
+          downloads.gerfaut-wallet.com, which Cloudflare hosts too. GitHub
+          has the same files, and sees your IP address only if you go there.
         </p>
         <p class="mt-3">
           The documentation under /docs comes from Mintlify through this site,

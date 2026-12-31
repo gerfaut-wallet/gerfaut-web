@@ -17,6 +17,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { latestReleaseApi, releaseApi } from "../src/lib/github.ts";
+import { ask, strict } from "./ask.mjs";
 import {
   judge,
   judgeCandidate,
@@ -27,21 +28,6 @@ import {
 } from "./releases.mjs";
 
 const folder = process.argv[2] ?? "public/releases";
-const strict = Boolean(process.env.CI);
-
-/** GitHub's answer for one address: its status and its body, or why there
-    is none. */
-async function ask(url) {
-  const headers = { accept: "application/vnd.github+json" };
-  if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  try {
-    const response = await fetch(url, { headers, signal: AbortSignal.timeout(10_000) });
-    const { status } = response;
-    return { status, body: status === 200 ? await response.json() : null };
-  } catch (error) {
-    return { unknown: error.cause?.message ?? error.message };
-  }
-}
 
 async function latest(repository) {
   const { unknown, status, body } = await ask(latestReleaseApi(repository));

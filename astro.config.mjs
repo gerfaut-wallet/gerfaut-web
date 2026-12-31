@@ -4,28 +4,38 @@ import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "astro/config";
 import { readFileSync, writeFileSync } from "node:fs";
 import { readRelease } from "./scripts/releases.mjs";
+import { getRules } from "./src/lib/files.ts";
 import { redirectsFile } from "./src/lib/github.ts";
 
-/** The release candidate one app is offered, read from the file the app
-    itself reads: the redirect and the offer always name the same one.
+/** @param {string} path */
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+/** The release and the candidate one app is offered, read from the file
+    the app itself reads: the addresses it opens and the offer always name
+    the same one.
     @param {string} app */
-function candidate(app) {
-  const file = new URL(`public/releases/${app}.json`, import.meta.url);
-  const release = readRelease(readFileSync(file, "utf8"));
-  if (release.problem) throw new Error(`${app}.json: ${release.problem}`);
-  return release.candidate;
+function offered(app) {
+  const { problem, version, candidate } = readRelease(read(`public/releases/${app}.json`));
+  if (version === undefined) throw new Error(`${app}.json: ${problem}`);
+  return { version, candidate };
 }
 
 /** Writes _redirects into the built site, from the owner in
     src/lib/github.ts, so that the addresses the apps open follow the
-    repositories wherever they live. */
+    repositories wherever they live, and the files of each release. */
 const redirects = {
   name: "gerfaut-redirects",
   hooks: {
     /** @param {{ dir: URL }} options */
     "astro:build:done": ({ dir }) => {
-      const candidates = { desktop: candidate("desktop"), android: candidate("android") };
-      writeFileSync(new URL("_redirects", dir), redirectsFile(candidates));
+      const [android, desktop] = [offered("android"), offered("desktop")];
+      const candidates = { android: android.candidate, desktop: desktop.candidate };
+      const gets = getRules(
+        JSON.parse(read("src/data/downloads.json")),
+        { android: android.version, desktop: desktop.version },
+        candidates,
+      );
+      writeFileSync(new URL("_redirects", dir), redirectsFile(candidates, gets));
     },
   },
 };

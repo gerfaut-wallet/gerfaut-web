@@ -11,13 +11,16 @@ The site behind gerfaut-wallet.com: static pages built with Astro and Tailwind, 
 ### Added
 
 - A home page built around one screenshot of the desktop app: a centered title, a download button that names the visitor's system, the picture in full width, then what the apps do, and how to check a release. On phones the header keeps Download in reach and folds the other entries behind a menu button.
-- A download page that reads the latest mobile and desktop releases from the GitHub API, marks the card of the visitor's system, lists every file with what it is for, shows what to click when a system stops the first launch, and gives the checksums, the minisign public key and the two commands to verify a file, the second written for the system of the visitor. When a release has no file for a system, or GitHub does not answer, the card links to the release page instead.
+- A download page that marks the card of the visitor's system, lists every file of the latest release with what it is for, shows what to click when a system stops the first launch, and gives the checksums, the minisign public key and the two commands to verify a file, the second written for the system of the visitor. When a release has no file for a system, the card links to the release page instead.
+- The files of the apps, their checksums and the signature are served from downloads.gerfaut-wallet.com, so a download does not need GitHub, which keeps the same files. The build knows their names, sizes and dates: the page asks GitHub for nothing and works without scripts.
+- A folded section on the download page with the files of the release candidate being tested, and how to check them. It is there only while there is one.
+- /get/desktop/ and /get/android/ addresses, one for each kind of file, such as /get/desktop/linux-deb. Each leads to the file of the latest release, and /get/candidate/ to that of the release candidate.
 - A privacy policy at /privacy, linked from the footer of every page: what the apps keep on the device, each request that leaves it and who receives it, what Tor covers, and what this site and its documentation send. The apps link to it from Settings › About.
 - /releases/desktop.json and /releases/android.json, which name the latest version of each app. From version 0.1.1, the apps read them to tell you a new version is out, and the privacy policy says so.
 - Security headers on every page, with a Content Security Policy that allows no inline script or style.
 - A sitemap and a 404 page.
 - Wrangler 4.164.0. Its local runtime now brings undici 7.30.1 itself, so the site no longer has to force that version.
-- The files the apps read can also name the release candidate being tested, for those who turned on `Include release candidates`. /candidate/desktop and /candidate/android lead to that candidate on GitHub, or to the download page when there is none.
+- The files the apps read can also name the release candidate being tested, for those who turned on `Include release candidates`. /candidate/desktop and /candidate/android lead to that candidate on the download page.
 - Short addresses that lead to GitHub: /issues/desktop and /issues/android open the issues of each app, and /source/core, /source/desktop, /source/mobile, /source/web and /source/docs open each repository, or any page inside it.
 
 ### Changed

@@ -1,0 +1,61 @@
+---
+import Checksums from "./Checksums.astro";
+import FileList from "./FileList.astro";
+import Icon from "./Icon.astro";
+import { slots, systems } from "../lib/files";
+import { appsOf, filesOf } from "../lib/offer";
+
+/** The release candidate being tested, folded under the files: only those
+    who look for it open it. Without a candidate there is no section. The
+    apps that offer one open the page at #candidate, which unfolds it. */
+const apps = appsOf("candidate");
+const tags = [...new Set(apps.map(({ tag }) => tag))];
+const tested = slots.filter((slot) => filesOf(slot, "candidate").length > 0);
+---
+
+{
+  apps.length > 0 && (
+    <details class="candidate" id="candidate">
+      <summary>
+        <Icon name="chevron-right" size={16} />
+        <h2>Release candidate</h2>
+        <span class="tabular-nums">{tags.join(", ")}</span>
+      </summary>
+      <div class="candidate-body">
+        <p>
+          For those who want to try the next version before its release and
+          report what goes wrong. It can have bugs.
+        </p>
+        <ul class="candidate-files">
+          {tested.map((slot) => (
+            <li>
+              <h3>
+                <Icon name={slot} size={16} />
+                {systems[slot].name}
+              </h3>
+              <FileList files={filesOf(slot, "candidate")} reads={`${systems[slot].name}, release candidate`} />
+            </li>
+          ))}
+        </ul>
+        <div>
+          <p>
+            Signed with the same key. To check it, use these checksums with <a href="#verify" class="link">the two commands</a>:
+          </p>
+          <Checksums apps={apps} />
+        </div>
+      </div>
+    </details>
+  )
+}
+
+<script>
+  // The address of a folded section only scrolls to it in most browsers.
+  const section = document.querySelector<HTMLDetailsElement>("#candidate");
+  function unfold() {
+    if (!section || window.location.hash !== "#candidate") return;
+    section.open = true;
+    section.scrollIntoView();
+  }
+  window.addEventListener("hashchange", unfold);
+  unfold();
+</script>

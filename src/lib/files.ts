@@ -1,138 +1,114 @@
-/** The files of the latest releases, as the download page lists them. */
-import { latestReleaseApi, releaseDownloadPath } from "./github";
+/** The files of the releases on offer, and the addresses they are
+    downloaded from. src/data/downloads.json lists them: the site names a
+    file, its size and its hash without asking anyone. */
+import type { Candidates } from "./github";
 
+export type App = "android" | "desktop";
 export type Slot = "android" | "linux" | "macos" | "windows";
 
-type Asset = { name: string; browser_download_url: string; size: number };
-export type Release = { tag_name: string; published_at?: unknown; assets: Asset[] };
+type Asset = { name: string; size: number; sha256: string };
+export type Release = { date: string; files: Asset[] };
+/** The releases of each app, by tag. */
+export type Downloads = Record<App, Record<string, Release>>;
 
 /** One file to download: a short name, who it is for, its weight. */
 export type File = { href: string; label: string; hint: string; size: string };
 
-// A system lists every asset one of its kinds matches, in this order. The
-// first is the one most of its visitors want.
+/** Where every file is served, as <app>/<tag>/<name>. */
+const HOST = "https://downloads.gerfaut-wallet.com";
+
+export const fileUrl = (app: App, tag: string, name: string) => `${HOST}/${app}/${tag}/${name}`;
+
+// A system lists the file of each of its kinds, in this order. The first
+// is the one most of its visitors want. `get` ends the address an
+// installed app opens for that kind, /get/<app>/<get>: it never changes.
 //
 // The release workflow of gerfaut-desktop names its files
 // Gerfaut_<version>_amd64.AppImage, Gerfaut_<version>_amd64.deb,
 // Gerfaut-<version>-1.x86_64.rpm, Gerfaut_<version>_x64-setup.exe and
 // Gerfaut_<version>_universal.zip, which holds Gerfaut.app. Android has
 // one .apk per processor.
-type Kind = { pattern: RegExp; label: string; hint: string };
-export const systems: Record<Slot, { repo: string; pattern: RegExp; processor?: string; kinds: Kind[] }> = {
+type Kind = { get: string; ending: string; label: string; hint: string };
+export const systems: Record<Slot, { app: App; repo: string; name: string; processor?: string; kinds: Kind[] }> = {
   android: {
+    app: "android",
     repo: "gerfaut-mobile",
-    pattern: /\.apk$/i,
+    name: "Android",
     kinds: [
-      { pattern: /arm64-v8a/i, label: "Most phones", hint: ".apk, sold since 2017" },
-      { pattern: /armeabi-v7a/i, label: "Older phones", hint: ".apk, 32-bit ARM" },
-      { pattern: /x86_64/i, label: "Chromebooks", hint: ".apk, Intel and AMD" },
+      { get: "arm64-v8a", ending: "-arm64-v8a.apk", label: "Most phones", hint: ".apk, sold since 2017" },
+      { get: "armeabi-v7a", ending: "-armeabi-v7a.apk", label: "Older phones", hint: ".apk, 32-bit ARM" },
+      { get: "x86_64", ending: "-x86_64.apk", label: "Chromebooks", hint: ".apk, Intel and AMD" },
     ],
   },
   linux: {
+    app: "desktop",
     repo: "gerfaut-desktop",
-    pattern: /\.(appimage|deb|rpm)$/i,
+    name: "Linux",
     processor: "x86_64",
     kinds: [
-      { pattern: /\.appimage$/i, label: "AppImage", hint: "Any distro, glibc 2.35+" },
-      { pattern: /\.deb$/i, label: ".deb", hint: "Debian 12+, Ubuntu 22.04+" },
-      { pattern: /\.rpm$/i, label: ".rpm", hint: "Fedora" },
+      { get: "linux-appimage", ending: ".AppImage", label: "AppImage", hint: "Any distro, glibc 2.35+" },
+      { get: "linux-deb", ending: ".deb", label: ".deb", hint: "Debian 12+, Ubuntu 22.04+" },
+      { get: "linux-rpm", ending: ".rpm", label: ".rpm", hint: "Fedora" },
     ],
   },
   macos: {
+    app: "desktop",
     repo: "gerfaut-desktop",
-    pattern: /\.zip$/i,
-    kinds: [{ pattern: /\.zip$/i, label: ".zip", hint: "Apple silicon and Intel" }],
+    name: "macOS",
+    kinds: [{ get: "macos", ending: ".zip", label: ".zip", hint: "Apple silicon and Intel" }],
   },
   windows: {
+    app: "desktop",
     repo: "gerfaut-desktop",
-    pattern: /\.exe$/i,
-    kinds: [{ pattern: /\.exe$/i, label: ".exe", hint: "Installer, 64-bit" }],
+    name: "Windows",
+    kinds: [{ get: "windows", ending: ".exe", label: ".exe", hint: "Installer, 64-bit" }],
   },
 };
 
-/** What GitHub said about the latest release: the release itself, "none"
-    when there is no release yet (a 404), or "error" when the answer never
-    came or made no sense: offline, rate limited, down. */
-export type Latest = Release | "none" | "error";
-
-// GitHub answers in well under a second. A request still open after ten
-// is not going to answer, and the page points at the releases instead of
-// waiting for as long as the browser does.
-const PATIENCE = 10_000;
-
-export async function latest(repo: string): Promise<Latest> {
-  try {
-    const res = await fetch(latestReleaseApi(repo), {
-      headers: { Accept: "application/vnd.github+json" },
-      // Safari before 16 has no AbortSignal.timeout: there the page waits
-      // as long as the browser does, rather than never listing.
-      signal: typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(PATIENCE) : undefined,
-    });
-    if (res.status === 404) return "none";
-    if (!res.ok) return "error";
-    const release = (await res.json()) as Release;
-    return Array.isArray(release.assets) && typeof release.tag_name === "string" ? release : "error";
-  } catch {
-    return "error";
-  }
-}
+export const slots = Object.keys(systems) as Slot[];
 
 function formatSize(bytes: number): string {
   const mb = bytes / (1024 * 1024);
   return mb >= 100 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
 }
 
-/** The version of a release and the day it came out, in UTC, or the
-    version alone without a usable date. */
-export function versionFacts(release: Release): string[] {
-  const date = typeof release.published_at === "string" ? new Date(release.published_at) : null;
-  if (!date || Number.isNaN(date.getTime())) return [release.tag_name];
-  const day = date.toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" });
-  return [release.tag_name, day];
+/** The release of a tag. A tag the list does not have stops the build:
+    the page would offer a version nobody can download. */
+export function releaseOf(downloads: Downloads, app: App, tag: string): Release {
+  const release = downloads[app][tag];
+  if (!release) throw new Error(`src/data/downloads.json has no files for ${app} ${tag}`);
+  return release;
 }
 
-// A link only ever leads to this repository's release files, whatever the
-// answer says. The address is parsed first, so "..", "%2e%2e" or a
-// backslash in it cannot step out of the release folder.
-function releaseFile(repo: string, address: unknown): string | null {
-  if (typeof address !== "string") return null;
-  let url: URL;
-  try {
-    url = new URL(address);
-  } catch {
-    return null;
-  }
-  const inFolder = url.origin === "https://github.com" && url.pathname.startsWith(releaseDownloadPath(repo));
-  return inFolder ? url.href : null;
+/** The day a release came out, as the page writes it. */
+export const dayOf = (release: Release) =>
+  new Date(release.date).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
+/** The files a release has for a system: none when it was published
+    without that system. */
+export function filesFor(slot: Slot, tag: string, release: Release): File[] {
+  const { app, kinds } = systems[slot];
+  return kinds.flatMap(({ ending, label, hint }) => {
+    const file = release.files.find(({ name }) => name.endsWith(ending));
+    return file ? [{ href: fileUrl(app, tag, file.name), label, hint, size: formatSize(file.size) }] : [];
+  });
 }
 
-/** The files a release has for a system, or "missing" when it has none,
-    or "elsewhere" when GitHub lists some at an address that is not the
-    release's own. An entry that is not a file, or whose name or size is
-    not what GitHub sends, is left out: one odd entry never stops the
-    rest from being listed. */
-export function filesFor(slot: Slot, release: Release): File[] | "missing" | "elsewhere" {
-  const { repo, pattern, kinds } = systems[slot];
-  const assets = release.assets.filter(
-    (asset) =>
-      typeof asset === "object" &&
-      asset !== null &&
-      typeof asset.name === "string" &&
-      typeof asset.size === "number" &&
-      pattern.test(asset.name),
-  );
-  if (assets.length === 0) return "missing";
-  const rank = (asset: Asset) => {
-    const index = kinds.findIndex((kind) => kind.pattern.test(asset.name));
-    return index === -1 ? kinds.length : index;
-  };
-  const files = assets
-    .sort((a, b) => rank(a) - rank(b))
-    .flatMap((asset) => {
-      const href = releaseFile(repo, asset.browser_download_url);
-      if (!href) return [];
-      const kind = kinds[rank(asset)];
-      return [{ href, label: kind?.label ?? asset.name, hint: kind?.hint ?? "", size: formatSize(asset.size) }];
-    });
-  return files.length > 0 ? files : "elsewhere";
+/** Where the button of an installed app leads, for every kind of file:
+    /get/<app>/<kind> to that file of the current release, and
+    /get/candidate/<app>/<kind> to that of the release candidate. The app
+    names what it runs on and the site names the version. Without the
+    file, to the download page. */
+export function getRules(downloads: Downloads, releases: Record<App, string>, candidates: Candidates): [string, string][] {
+  return slots.flatMap((slot) => {
+    const { app, kinds } = systems[slot];
+    const target = (tag: string | undefined, ending: string) => {
+      const file = tag && releaseOf(downloads, app, tag).files.find(({ name }) => name.endsWith(ending));
+      return tag && file ? fileUrl(app, tag, file.name) : `/download#${slot}`;
+    };
+    return kinds.flatMap(({ get, ending }): [string, string][] => [
+      [`/get/${app}/${get}`, target(releases[app], ending)],
+      [`/get/candidate/${app}/${get}`, target(candidates[app], ending)],
+    ]);
+  });
 }
