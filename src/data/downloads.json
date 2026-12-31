@@ -1,0 +1,106 @@
+{
+  "android": {
+    "v0.1.1": {
+      "date": "2026-12-20",
+      "files": [
+        {
+          "name": "gerfaut-v0.1.1-android-arm64-v8a.apk",
+          "size": 59974701,
+          "sha256": "7151ee8deef0067fc935ba69324d0350307930f560a233d207be9d08f9f6727e"
+        },
+        {
+          "name": "gerfaut-v0.1.1-android-armeabi-v7a.apk",
+          "size": 46273595,
+          "sha256": "41750d0473dfc61c682aa9a8e4f4e6852cd81b6f0a302ef926b91ee8b5ce0855"
+        },
+        {
+          "name": "gerfaut-v0.1.1-android-x86_64.apk",
+          "size": 64726040,
+          "sha256": "ac1d771a79364f2d322d6ad8bffcf9ac83decf00fa7251557e8056ded1e0e91b"
+        }
+      ]
+    },
+    "v0.2.0-rc.3": {
+      "date": "2026-12-31",
+      "files": [
+        {
+          "name": "gerfaut-v0.2.0-rc.3-android-arm64-v8a.apk",
+          "size": 61645870,
+          "sha256": "33df0b68f54ef7ba58a6a5e8d3d0645ac5b1b4cd3e356654496e0f3add91d3d4"
+        },
+        {
+          "name": "gerfaut-v0.2.0-rc.3-android-armeabi-v7a.apk",
+          "size": 47768636,
+          "sha256": "b92024f1ed6aa1cab060e66a8816f0d786f349cd443b817ec7dafdae5f50f90e"
+        },
+        {
+          "name": "gerfaut-v0.2.0-rc.3-android-x86_64.apk",
+          "size": 66790425,
+          "sha256": "82e54d262848619f057eb071e58e8d2ecf138895e5826c054a7421ec10070973"
+        }
+      ]
+    }
+  },
+  "desktop": {
+    "v0.1.1": {
+      "date": "2026-12-19",
+      "files": [
+        {
+          "name": "Gerfaut_0.1.1_amd64.AppImage",
+          "size": 106310136,
+          "sha256": "5735d2bd61f70288666ebc994281712ffe8c2861f968c82551a9d40a7563f0cb"
+        },
+        {
+          "name": "Gerfaut_0.1.1_amd64.deb",
+          "size": 22641780,
+          "sha256": "ee3d419c8cd901f05477b771917a1bbb904e9057e0757ffc16be665cfb040665"
+        },
+        {
+          "name": "Gerfaut-0.1.1-1.x86_64.rpm",
+          "size": 23301185,
+          "sha256": "54cc6cd915b3a8e015e9190adadd67e45bccd7660a4771b74a3c8208044cfb4d"
+        },
+        {
+          "name": "Gerfaut_0.1.1_universal.zip",
+          "size": 39206375,
+          "sha256": "4c2273335615a25ef18cebd76bbe2c92adbc5146585fa458af61974122d21560"
+        },
+        {
+          "name": "Gerfaut_0.1.1_x64-setup.exe",
+          "size": 13226549,
+          "sha256": "9a34b53e292ddcb0ee2eb447aeb7c6b0005b29a86d19e028e070f53777b57a39"
+        }
+      ]
+    },
+    "v0.2.0-rc.3": {
+      "date": "2026-12-31",
+      "files": [
+        {
+          "name": "Gerfaut_0.2.0-rc.3_amd64.AppImage",
+          "size": 107215352,
+          "sha256": "0fff3ce2f08b39ff46fe16299adf627792584feaa4a777c595d259b2e196c56d"
+        },
+        {
+          "name": "Gerfaut_0.2.0-rc.3_amd64.deb",
+          "size": 23606296,
+          "sha256": "df32dc4f9d900ef0063f2d6c5856856ecebbf645fdf58149ee88369f89ac6291"
+        },
+        {
+          "name": "Gerfaut-0.2.0-rc.3-1.x86_64.rpm",
+          "size": 24282417,
+          "sha256": "c2d1e0607899c7429758cef980d1cd937dff1c4658731384aecd1b20453bf391"
+        },
+        {
+          "name": "Gerfaut_0.2.0-rc.3_universal.zip",
+          "size": 41059462,
+          "sha256": "4e009ab1d2785cbc99fa10d590803083b9b4e8b7be84b8e09c9f9f9ddefc554d"
+        },
+        {
+          "name": "Gerfaut_0.2.0-rc.3_x64-setup.exe",
+          "size": 14122867,
+          "sha256": "4db91a5bb7ff375eec004606f6b169abd835cf60054f5992e13e79ed0d42268f"
+        }
+      ]
+    }
+  }
+}

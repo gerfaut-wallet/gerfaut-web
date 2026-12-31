@@ -23,15 +23,10 @@ export function latestReleaseApi(repo: string): string {
   return `https://api.github.com/repos/${GITHUB_OWNER}/${repo}/releases/latest`;
 }
 
-/** The GitHub API answer for the release of a tag. */
+/** The GitHub API answer for the release of a tag: its files, each with
+    its size and its hash. */
 export function releaseApi(repo: string, tag: string): string {
   return `https://api.github.com/repos/${GITHUB_OWNER}/${repo}/releases/tags/${tag}`;
-}
-
-/** The path under https://github.com that holds the files of every
-    release of a repository. */
-export function releaseDownloadPath(repo: string): string {
-  return `/${GITHUB_OWNER}/${repo}/releases/download/`;
 }
 
 /** The repositories /source/<name> leads to, as gerfaut-<name>. */
@@ -42,26 +37,24 @@ export const SOURCE_REPOS = ["core", "desktop", "mobile", "web", "docs"] as cons
 export type Candidates = { desktop?: string; android?: string };
 
 /** The _redirects file of the host (Cloudflare Pages). The apps open
-    /issues/desktop, /issues/android, /candidate/desktop and
-    /candidate/android, so these addresses never change; the targets
-    follow GITHUB_OWNER. The download page only has releases, so a
-    candidate is downloaded from its own release on GitHub; with none to
-    test, the address leads to the download page. 302, never 301: a
-    permanent redirect stays in browser caches after its target
-    changes. */
-export function redirectsFile(candidates: Candidates): string {
-  const candidate = (repo: string, tag: string | undefined, otherwise: string) =>
-    tag ? repoUrl(repo, `releases/tag/${tag}`) : otherwise;
+    /issues/desktop, /issues/android, /candidate/desktop, /candidate/android
+    and the addresses of `gets`, so none of these ever changes; the targets
+    of the first two follow GITHUB_OWNER. /candidate leads to the release
+    candidate on the download page, or to the page itself with none to
+    test. 302, never 301: a permanent redirect stays in browser caches
+    after its target changes. */
+export function redirectsFile(candidates: Candidates, gets: [string, string][] = []): string {
   const rules: [string, string][] = [
     ["/issues/desktop", repoUrl("gerfaut-desktop", "issues")],
     ["/issues/android", repoUrl("gerfaut-mobile", "issues")],
-    ["/candidate/desktop", candidate("gerfaut-desktop", candidates.desktop, "/download")],
-    ["/candidate/android", candidate("gerfaut-mobile", candidates.android, "/download#android")],
+    ["/candidate/desktop", candidates.desktop ? "/download#candidate" : "/download"],
+    ["/candidate/android", candidates.android ? "/download#candidate" : "/download#android"],
+    ...gets,
   ];
   for (const name of SOURCE_REPOS) {
     rules.push([`/source/${name}`, repoUrl(`gerfaut-${name}`)]);
     rules.push([`/source/${name}/*`, repoUrl(`gerfaut-${name}`, ":splat")]);
   }
   const lines = rules.map(([from, to]) => `${from} ${to} 302`);
-  return `# Written by astro.config.mjs from src/lib/github.ts.\n${lines.join("\n")}\n`;
+  return `# Written by astro.config.mjs from src/lib/github.ts and src/lib/files.ts.\n${lines.join("\n")}\n`;
 }

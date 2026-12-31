@@ -1,0 +1,27 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Icon from "./Icon.astro";
+import type { File } from "../lib/files";
+
+/** The files of a system, a row each: its name and its arrow, then who it
+    is for and its weight. Read out of its card, a link still names its
+    system, and the release when it is not the current one. */
+type Props = HTMLAttributes<"ul"> & { files: File[]; reads: string };
+
+const { files, reads, ...rest } = Astro.props;
+---
+
+<ul {...rest}>
+  {
+    files.map(({ href, label, hint, size }) => (
+      <li>
+        <a class="file-row" href={href}>
+          <span class="file-name">{label}</span>
+          <Icon name="download" size={16} />
+          <span class="file-hint">{hint}</span> <span class="file-size">{size}</span>
+          <span class="sr-only"> for {reads}</span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

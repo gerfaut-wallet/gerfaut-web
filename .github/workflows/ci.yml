@@ -35,12 +35,14 @@ jobs:
       - run: npm run check
       - run: npm run build
       - name: the release check holds
-        run: node --test scripts/releases.test.mjs
+        run: node --test scripts/releases.test.mjs scripts/downloads.test.mjs
       # The token only reads: it raises the request limit of the API.
       - name: the release files name published versions
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/check-releases.mjs
+        run: |
+          node scripts/check-releases.mjs
+          node scripts/check-downloads.mjs
 
   pins:
     runs-on: ubuntu-latest

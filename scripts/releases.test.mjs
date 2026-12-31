@@ -179,15 +179,9 @@ test("the address the apps open leads to the candidate, or to the releases", () 
     redirectsFile(candidates)
       .split("\n")
       .find((line) => line.startsWith(`/candidate/${app} `));
-  const github = "https://github.com/gerfaut-wallet";
-  assert.equal(
-    to({ desktop: "v0.2.0-rc.1" }, "desktop"),
-    `/candidate/desktop ${github}/gerfaut-desktop/releases/tag/v0.2.0-rc.1 302`,
-  );
-  assert.equal(
-    to({ android: "v0.2.0-rc.1" }, "android"),
-    `/candidate/android ${github}/gerfaut-mobile/releases/tag/v0.2.0-rc.1 302`,
-  );
+  const both = { desktop: "v0.2.0-rc.1", android: "v0.2.0-rc.1" };
+  assert.equal(to(both, "desktop"), "/candidate/desktop /download#candidate 302");
+  assert.equal(to(both, "android"), "/candidate/android /download#candidate 302");
   assert.equal(to({ android: "v0.2.0-rc.1" }, "desktop"), "/candidate/desktop /download 302");
   assert.equal(to({}, "android"), "/candidate/android /download#android 302");
 });

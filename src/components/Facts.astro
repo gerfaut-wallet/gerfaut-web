@@ -1,0 +1,17 @@
+---
+/** Short facts on one line, a dot between two of them. A line too long is
+    cut after a dot, never inside a fact. */
+interface Props {
+  words: string[];
+}
+
+const { words } = Astro.props;
+---
+
+{
+  words.map((word, i) => (
+    <Fragment>
+      {i > 0 && <Fragment><span class="sep">·</span><wbr /></Fragment>}<span class="whitespace-nowrap">{word}</span>
+    </Fragment>
+  ))
+}

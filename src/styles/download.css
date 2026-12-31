@@ -182,22 +182,16 @@
   color: var(--color-primary);
 }
 /* Nothing to open, so nothing to unblock. */
-.files:has(:is([data-state="empty"], [data-state="missing"]):not([hidden])) .files-trouble {
+.files:has([data-missing]) .files-trouble {
   display: none;
 }
-/* A system with one file gives it the room of three beside it. The room is
-   held whatever GitHub answers. */
-@media (min-width: 1024px) and (scripting: enabled) {
-  .files-body {
-    min-height: 185px;
-  }
-}
+/* A system with one file gives it the room of three beside it. */
 @media (min-width: 1024px) {
   .files-body,
   .files-body > :is(ul, div) {
     display: grid;
   }
-  .files-body .file-row:is([data-state], li:only-child > *) {
+  .files-body .file-row:is([data-missing], li:only-child > *) {
     height: 100%;
     grid-template-rows: 1fr auto;
     align-content: stretch;
@@ -205,10 +199,10 @@
     padding: 16px 12px;
     background: var(--color-sunken);
   }
-  .files-body .file-row:is([data-state], li:only-child > *) > svg {
+  .files-body .file-row:is([data-missing], li:only-child > *) > svg {
     align-self: start;
   }
-  .files-body .file-row:is([data-state], li:only-child > *) > .file-name {
+  .files-body .file-row:is([data-missing], li:only-child > *) > .file-name {
     font-family: var(--font-display);
     font-size: var(--text-h1);
     font-weight: 600;
@@ -236,21 +230,18 @@
   text-decoration: none;
   transition: background-color var(--motion-fast) var(--ease-out-toundra);
 }
-.file-row[hidden] {
-  display: none;
-}
 a.file-row {
   cursor: pointer;
 }
 @media (hover: hover) {
-  .files a.file-row:hover {
+  a.file-row:hover {
     background: var(--color-border);
   }
   .files:not([data-mine]):hover {
     border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
   }
 }
-.files a.file-row:active {
+a.file-row:active {
   background: var(--color-sunken);
 }
 .file-row > svg {
@@ -260,12 +251,6 @@ a.file-row {
 .file-name {
   font-weight: 500;
   overflow-wrap: anywhere;
-}
-/* The place of a file while GitHub answers. */
-.file-wait {
-  min-height: 52px;
-  margin-block: 4px;
-  background: var(--color-sunken);
 }
 .file-hint,
 .file-size {
@@ -292,6 +277,75 @@ a.file-row {
   }
 }
 
+/* The release candidate: one quiet line under the files, which unfolds
+   its own. */
+.candidate {
+  margin-top: 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: var(--text-body-sm);
+}
+.candidate > summary {
+  display: flex;
+  width: fit-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-muted);
+  cursor: pointer;
+  list-style: none;
+  transition: color var(--motion-fast) var(--ease-out-toundra);
+}
+.candidate > summary::-webkit-details-marker {
+  display: none;
+}
+.candidate > summary > h2 {
+  font-weight: 500;
+}
+.candidate > summary > svg {
+  transition: rotate var(--motion-base) var(--ease-out-toundra);
+}
+.candidate[open] > summary {
+  color: var(--color-text);
+}
+.candidate[open] > summary > svg {
+  rotate: 90deg;
+}
+@media (hover: hover) {
+  .candidate > summary:hover {
+    color: var(--color-text);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .candidate > summary > svg {
+    transition: none;
+  }
+}
+.candidate-body {
+  display: grid;
+  gap: 16px;
+  padding-block: 4px 8px;
+  color: var(--color-muted);
+}
+.candidate-files {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px;
+}
+.candidate .checksums {
+  margin-top: 0;
+}
+.candidate-files h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 12px;
+  margin-bottom: 4px;
+  color: var(--color-text);
+  font-weight: 500;
+}
+.candidate-files .file-row {
+  color: var(--color-text);
+}
 /* Two halves of a row from 768px, whatever the tile. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .first-launch > .tile {

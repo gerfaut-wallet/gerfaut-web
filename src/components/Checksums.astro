@@ -1,0 +1,30 @@
+---
+import Icon from "./Icon.astro";
+import { fileUrl, type App } from "../lib/files";
+
+/** The checksums of a version of each app, and their signature, one click
+    each: what goes next to a file to check it. */
+interface Props {
+  apps: { app: App; name: string; tag: string }[];
+}
+
+const { apps } = Astro.props;
+---
+
+<dl class="checksums">
+  {
+    apps.map(({ app, name, tag }) => (
+      <div data-sums={app}>
+        <dt>{name}</dt>
+        {["SHA256SUMS", "SHA256SUMS.minisig"].map((file) => (
+          <dd>
+            <a href={fileUrl(app, tag, file)} class="link-quiet font-data" aria-label={`${file}, ${name} ${tag}`}>
+              <Icon name="download" size={16} />
+              {file}
+            </a>
+          </dd>
+        ))}
+      </div>
+    ))
+  }
+</dl>

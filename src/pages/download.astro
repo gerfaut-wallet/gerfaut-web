@@ -1,30 +1,19 @@
 ---
+import Candidate from "../components/Candidate.astro";
+import Checksums from "../components/Checksums.astro";
 import CodeBlock from "../components/CodeBlock.astro";
 import Downloads from "../components/Downloads.astro";
 import FirstLaunch from "../components/FirstLaunch.astro";
-import Icon from "../components/Icon.astro";
 import Base from "../layouts/Base.astro";
 import Alert from "../components/ui/Alert.astro";
 import Button from "../components/ui/Button.astro";
 import Card from "../components/ui/Card.astro";
 import { repoUrl } from "../lib/github";
+import { appsOf } from "../lib/offer";
 import { checkFile, checkSignature, minisignKey } from "../lib/release";
 import "../styles/app.css";
 import "../styles/features.css";
 import "../styles/download.css";
-
-// GitHub sends these addresses to the latest release, script or not.
-const checksums = [
-  { name: "Android", repo: "gerfaut-mobile" },
-  { name: "Desktop", repo: "gerfaut-desktop" },
-].map(({ name, repo }) => ({
-  name,
-  repo,
-  files: ["SHA256SUMS", "SHA256SUMS.minisig"].map((file) => ({
-    file,
-    href: repoUrl(repo, `releases/latest/download/${file}`),
-  })),
-}));
 
 // One is shown: that of the visitor's system, or Linux.
 const checks = [
@@ -54,11 +43,12 @@ const checks = [
           <a href={repoUrl("gerfaut-desktop", "issues")} class="beta-link" aria-label="desktop issues">desktop</a>.
         </Alert>
         <p class="text-sm text-muted">
-          Release notes and older versions:
+          The same files, release notes and older versions are on GitHub:
           <a href={repoUrl("gerfaut-mobile", "releases")} class="link" aria-label="Android versions">Android</a>,
           <a href={repoUrl("gerfaut-desktop", "releases")} class="link" aria-label="desktop versions">desktop</a>
         </p>
       </div>
+      <Candidate />
     </div>
   </section>
 
@@ -89,23 +79,7 @@ const checks = [
           Install <a href="https://jedisct1.github.io/minisign/" class="link">minisign</a>, then put the checksums and their signature next to
           your file.
         </p>
-        <dl class="checksums">
-          {
-            checksums.map(({ name, repo, files }) => (
-              <div data-sums={repo}>
-                <dt>{name}</dt>
-                {files.map(({ file, href }) => (
-                  <dd>
-                    <a href={href} class="link-quiet font-data" aria-label={`${file}, ${name}`}>
-                      <Icon name="download" size={16} />
-                      {file}
-                    </a>
-                  </dd>
-                ))}
-              </div>
-            ))
-          }
-        </dl>
+        <Checksums apps={appsOf("current")} />
         <Button
           href="https://gerfaut-wallet.com/docs/getting-started/verify-your-download"
           external
