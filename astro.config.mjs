@@ -15,7 +15,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
     the same one.
     @param {string} app */
 function offered(app) {
-  const { problem, version, candidate } = readRelease(read(`public/releases/${app}.json`));
+  const { problem, version, candidate } = readRelease(read(`public/releases/${app}.json`), app);
   if (version === undefined) throw new Error(`${app}.json: ${problem}`);
   return { version, candidate };
 }

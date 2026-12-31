@@ -10,7 +10,7 @@ import { filesFor, releaseOf, systems, type App, type Downloads, type File, type
 type Offered = { tag: string; release: Release };
 
 function read(app: App, text: string): { current: Offered; candidate?: Offered } {
-  const { problem, version, candidate } = readRelease(text);
+  const { problem, version, candidate } = readRelease(text, app);
   if (version === undefined) throw new Error(`${app}.json: ${problem}`);
   const of = (tag: string) => ({ tag, release: releaseOf(downloads as Downloads, app, tag) });
   return { current: of(version), candidate: candidate ? of(candidate) : undefined };

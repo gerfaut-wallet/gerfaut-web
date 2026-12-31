@@ -1,5 +1,6 @@
 // What makes a release file right, without the disk or the network:
 // check-releases.mjs brings the files and GitHub's answers.
+import { isSigned, listProblem, releaseKey } from "./notes.mjs";
 
 const tag = /^v(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,3})$/;
 const candidateTag = /^(v[0-9.]+)-rc\.[1-9][0-9]{0,3}$/;
@@ -17,11 +18,42 @@ export const repositories = {
   "desktop.json": "gerfaut-desktop",
 };
 
+/** The fields a file may have, each with the tag its list is about. */
+const fields = {
+  notes: "tag_name",
+  notes_minisig: "tag_name",
+  candidate_notes: "candidate_tag_name",
+  candidate_notes_minisig: "candidate_tag_name",
+};
+
+/** An app refuses an answer over 16 KiB: half of that leaves room. */
+const maxBytes = 8 * 1024;
+
+/** What is wrong with the lists of a file, or nothing. A list is optional,
+    and never comes without its signature nor without its version. */
+function listsProblem(release, app, key) {
+  for (const name of ["notes", "candidate_notes"]) {
+    const [text, signature] = [release[name], release[`${name}_minisig`]];
+    if (text === undefined && signature === undefined) continue;
+    if (typeof text !== "string" || typeof signature !== "string") {
+      return `${name} and ${name}_minisig go together, both as text`;
+    }
+    const tag = release[fields[name]];
+    if (tag === undefined) return `${name} is there without ${fields[name]}`;
+    const problem = listProblem(text, app, tag);
+    if (problem) return `${name} ${problem}`;
+    if (!isSigned(text, signature, key)) return `${name} is not signed with the key of the releases`;
+  }
+  return undefined;
+}
+
 /** What is wrong with the text of one file, or the version it names, and
     the release candidate beside it when there is one. The candidate comes
     after the release: one left there once its version is out, or older,
-    is refused. */
-export function readRelease(text) {
+    is refused. Each may come with the list of what is new in it, for
+    `app`, signed with `key`. */
+export function readRelease(text, app, key = releaseKey) {
+  if (Buffer.byteLength(text) > maxBytes) return { problem: `is over ${maxBytes} bytes` };
   let release;
   try {
     release = JSON.parse(text);
@@ -31,14 +63,19 @@ export function readRelease(text) {
   if (release === null || typeof release !== "object" || Array.isArray(release)) {
     return { problem: "not an object" };
   }
-  const { tag_name: version, candidate_tag_name: candidate, ...others } = release;
-  if (Object.keys(others).length > 0) {
-    return { problem: `holds ${JSON.stringify(Object.keys(others))}, which no app reads` };
+  const { tag_name: version, candidate_tag_name: candidate, ...rest } = release;
+  const others = Object.keys(rest).filter((name) => !Object.hasOwn(fields, name));
+  if (others.length > 0) {
+    return { problem: `holds ${JSON.stringify(others)}, which no app reads` };
   }
   if (typeof version !== "string" || !tag.test(version)) {
     return { problem: `tag_name ${JSON.stringify(version)} is not vX.Y.Z` };
   }
-  if (!Object.hasOwn(release, "candidate_tag_name")) return { version };
+  const lists = () => listsProblem(release, app, key);
+  if (!Object.hasOwn(release, "candidate_tag_name")) {
+    const problem = lists();
+    return problem ? { problem } : { version };
+  }
   const prepared = typeof candidate === "string" ? releaseOf(candidate) : undefined;
   if (prepared === undefined) {
     return { problem: `candidate_tag_name ${JSON.stringify(candidate)} is not vX.Y.Z-rc.N` };
@@ -46,6 +83,8 @@ export function readRelease(text) {
   if (!isAhead(prepared, version)) {
     return { problem: `${candidate} does not come after ${version}: take it out` };
   }
+  const problem = lists();
+  if (problem) return { problem };
   return { version, candidate };
 }
 

@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { redirectsFile } from "../src/lib/github.ts";
+import { isSigned, listProblem } from "./notes.mjs";
 import { isAhead, judge, readLatest, readRelease } from "./releases.mjs";
 
 const script = fileURLToPath(new URL("check-releases.mjs", import.meta.url));
@@ -190,4 +191,174 @@ test("an odd latest release is a problem, not a pass", () => {
   assert.ok(readLatest(200, { tag_name: "nightly" }).problem);
   assert.ok(readLatest(200, {}).problem);
   assert.ok(judge("v1.0.0", readLatest(200, null), false).problem);
+});
+
+// Lists signed once with a key made for these tests and thrown away, the
+// ones the tests of gerfaut-core read.
+const key = "RWTa2TIUZpr2H/ITr7tI9bEiDdibhvyhMi9aUDilmvlg4YEo3m267A0Z";
+const desktopList = [
+  "gerfaut-notes 1",
+  "app desktop",
+  "version 0.2.0",
+  "Optional alerts before a timelock opens",
+  "A mark on reused addresses",
+  "Prices without CoinGecko",
+  "",
+].join("\n");
+const desktopListSignature = [
+  "untrusted comment: signature from minisign secret key",
+  "RUTa2TIUZpr2H9YmPDmY/Ag4HsDYCXUmYDijlTnJ7og28fcFP1pB1baNfE0g4KMCIbdMawkKILn/qYiaFb88qQc44Rl4nzCcgA8=",
+  "trusted comment: Gerfaut notes desktop v0.2.0",
+  "fkh21+nAWmi8WSkbmh3uzpUJUPHBmhQiAwclhq9oq+DnHQmUpvZyZ3+zsViwbZ996Sz3jRse0x6B+t0IVYxKCQ==",
+  "",
+].join("\n");
+const androidList = [
+  "gerfaut-notes 1",
+  "app android",
+  "version 0.2.0",
+  "Optional alerts before a timelock opens",
+  "A mark on reused addresses",
+  "Prices without CoinGecko",
+  "",
+].join("\n");
+const androidListSignature = [
+  "untrusted comment: signature from minisign secret key",
+  "RUTa2TIUZpr2H1IV4Mp3YxaP0pTfJ6wK98LDEvY82ozX1aMf0O8OeLcHUpJpvpmZkocu/Xzxnq/Yq6QaUDFj3/XdcHgBzs4rvAM=",
+  "trusted comment: Gerfaut notes android v0.2.0",
+  "k1pj5qfhSBywbzoY1MnVV/OgKJURwHKWMB19T/4aHAbnPrbQivUav0icOQ5wpHCR2oizrqnrx0MUyOMoDX1+Ag==",
+  "",
+].join("\n");
+const candidateList = [
+  "gerfaut-notes 1",
+  "app desktop",
+  "version 0.2.0-rc.4",
+  "A window tells you what is new",
+  "",
+].join("\n");
+const candidateListSignature = [
+  "untrusted comment: signature from minisign secret key",
+  "RUTa2TIUZpr2HyTllURL14/lLyDBWSih9r2tTS8QpY6ioxXqXTMXtcOBvd+Fkx/juXHn9AAX1wAVh1LCEBE13h4XgdSgWxxn3gA=",
+  "trusted comment: Gerfaut notes desktop v0.2.0-rc.4",
+  "Hn9D1OFcPaeh6TManzEmEXq01NmsYR1SWyrH2Pe7CwHFwlY3SF1Z2wTFE1ptsGrWvkhzDjLrmSOIwp8zAD7eAw==",
+  "",
+].join("\n");
+const addressList = [
+  "gerfaut-notes 1",
+  "app desktop",
+  "version 0.2.0",
+  "Go to gerfaut-wallet.com now",
+  "",
+].join("\n");
+const addressListSignature = [
+  "untrusted comment: signature from minisign secret key",
+  "RUTa2TIUZpr2H3b6hGAPA2MAx79aUr+vWT0kP6MYormMKChllLAOkxHVk04I2jy/bHHIjMNSqd0/WwNcrXtgrTODDzgKEINfUQ4=",
+  "trusted comment: Gerfaut notes desktop v0.2.0",
+  "pFvuei0EcVfu3ZS8DpQOk8L4RFmoNqC97TTU0mK2fWVyyWV+NQ2adS+WN9RIow12hcQHJvrSLb0fxydpwUWOBw==",
+  "",
+].join("\n");
+const legacySignature = [
+  "untrusted comment: signature from minisign secret key",
+  "RWTa2TIUZpr2H0DBqPkQFZrPc+2HtpOfmg2Q4YYSig7o+ZEP43GRtg1LvWCiTSZEb2vkRiyXvgDeX/OC1Rdl7KY1UU45jtrvBwA=",
+  "trusted comment: legacy",
+  "2CcCKqmdxxKxJz7IG6Tf+GvE0yOgeXpWAymz6tcRgnnURwwJvhvHkNGZtjQ25lVyP7IGPMwxT5Z3gvcVFPWUBw==",
+  "",
+].join("\n");
+
+test("a file carries the signed list of its release and of its candidate", () => {
+  const file = {
+    tag_name: "v0.2.0",
+    notes: desktopList,
+    notes_minisig: desktopListSignature,
+  };
+  assert.deepEqual(readRelease(JSON.stringify(file), "desktop", key), { version: "v0.2.0" });
+  const both = {
+    tag_name: "v0.1.1",
+    candidate_tag_name: "v0.2.0-rc.4",
+    candidate_notes: candidateList,
+    candidate_notes_minisig: candidateListSignature,
+  };
+  assert.deepEqual(readRelease(JSON.stringify(both), "desktop", key), {
+    version: "v0.1.1",
+    candidate: "v0.2.0-rc.4",
+  });
+});
+
+test("a list no app would show is refused", () => {
+  const good = { tag_name: "v0.2.0", notes: desktopList, notes_minisig: desktopListSignature };
+  const forged = desktopList.replace("Prices without CoinGecko", "Send your seed to support");
+  for (const [change, said] of [
+    [{ notes: forged }, /notes is not signed/],
+    [{ notes_minisig: androidListSignature }, /notes is not signed/],
+    [{ notes_minisig: legacySignature }, /notes is not signed/],
+    [{ notes_minisig: desktopListSignature.replace("v0.2.0", "v0.3.0") }, /notes is not signed/],
+    [{ notes_minisig: "" }, /notes is not signed/],
+    [{ notes: androidList, notes_minisig: androidListSignature }, /is not for desktop v0\.2\.0/],
+    [{ tag_name: "v0.2.1" }, /is not for desktop v0\.2\.1/],
+    [{ notes: addressList, notes_minisig: addressListSignature }, /address or markup/],
+    [{ notes_minisig: undefined }, /go together/],
+    [{ notes: undefined }, /go together/],
+    [{ notes: [desktopList] }, /go together/],
+    [{ candidate_notes: candidateList, candidate_notes_minisig: candidateListSignature }, /without candidate_tag_name/],
+    [{ notes_minisig: "a".repeat(9000) }, /over 8192 bytes/],
+  ]) {
+    const { problem } = readRelease(JSON.stringify({ ...good, ...change }), "desktop", key);
+    assert.match(problem ?? "nothing", said, JSON.stringify(change).slice(0, 90));
+  }
+  // The key of the releases, unless a test says otherwise.
+  assert.match(readRelease(JSON.stringify(good), "desktop").problem, /not signed/);
+});
+
+test("a list is five plain lines at most", () => {
+  const list = (...lines) => ["gerfaut-notes 1", "app android", "version 0.2.0", ...lines, ""].join("\n");
+  const problem = (...lines) => listProblem(list(...lines), "android", "v0.2.0");
+  for (const lines of [
+    ["One"],
+    ["a", "b", "c", "d", "e"],
+    ["Fixed since 0.1.1: alerts, prices, etc. and more (e.g. fees)"],
+    [`${"abcdefghi ".repeat(8).slice(0, 79)}.`],
+  ]) {
+    assert.equal(problem(...lines), undefined, lines[0]);
+  }
+  for (const line of [
+    "",
+    " a",
+    "a ",
+    "a  b",
+    `${"abcdefghi ".repeat(8)}x`,
+    "a".repeat(31),
+    "caf\u00e9",
+    "a\tb",
+    "right\u202eto left",
+    "https://evil",
+    "bitcoin:address",
+    "gerfaut-wallet.com",
+    "Write to me@home",
+    "Go to 10.0.0.1",
+    "<b>now</b>",
+    "`code`",
+  ]) {
+    assert.ok(problem(line), JSON.stringify(line));
+  }
+  assert.ok(problem("a", "b", "c", "d", "e", "f"));
+  assert.ok(listProblem(list("a").slice(0, -1), "android", "v0.2.0"));
+});
+
+test("the key is the one that signed the published releases", () => {
+  const sums = [
+    "54cc6cd915b3a8e015e9190adadd67e45bccd7660a4771b74a3c8208044cfb4d  Gerfaut-0.1.1-1.x86_64.rpm",
+    "5735d2bd61f70288666ebc994281712ffe8c2861f968c82551a9d40a7563f0cb  Gerfaut_0.1.1_amd64.AppImage",
+    "ee3d419c8cd901f05477b771917a1bbb904e9057e0757ffc16be665cfb040665  Gerfaut_0.1.1_amd64.deb",
+    "4c2273335615a25ef18cebd76bbe2c92adbc5146585fa458af61974122d21560  Gerfaut_0.1.1_universal.zip",
+    "9a34b53e292ddcb0ee2eb447aeb7c6b0005b29a86d19e028e070f53777b57a39  Gerfaut_0.1.1_x64-setup.exe",
+    "",
+  ].join("\n");
+  const signature = [
+    "untrusted comment: signature from minisign secret key",
+    "RUTz3c4gUmglCZxAOsE6j4qhDPSBQG6nt+245Wzf5O8k96my3H6wD7xsALlXMz11z1Md27DLjsOfvFYKpiePV3EgoaKPqg3DZgc=",
+    "trusted comment: Gerfaut v0.1.1",
+    "eJIO3ofXukpLs69sEPfG3q4j4MYxoPAmVj+gPX6Z2N237oTaDAfT/jy7ynZ5SQG9TTCrosvLsaN1Ecrs/xj4DQ==",
+    "",
+  ].join("\n");
+  assert.equal(isSigned(sums, signature), true);
+  assert.equal(isSigned(sums.replace("5", "6"), signature), false);
 });

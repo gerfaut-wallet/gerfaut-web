@@ -22,7 +22,7 @@ const problems = [];
 const warnings = [];
 for (const [name, repository] of Object.entries(repositories)) {
   const app = name.replace(".json", "");
-  const release = readRelease(readFileSync(join(folder, name), "utf8"));
+  const release = readRelease(readFileSync(join(folder, name), "utf8"), app);
   if (release.problem) {
     problems.push(`${name}: ${release.problem}`);
     continue;
