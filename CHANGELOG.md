@@ -17,6 +17,7 @@ The site behind gerfaut-wallet.com: static pages built with Astro and Tailwind, 
 - /get/desktop/ and /get/android/ addresses, one for each kind of file, such as /get/desktop/linux-deb. Each leads to the file of the latest release, and /get/candidate/ to that of the release candidate.
 - A privacy policy at /privacy, linked from the footer of every page: what the apps keep on the device, each request that leaves it and who receives it, what Tor covers, and what this site and its documentation send. The apps link to it from Settings › About.
 - /releases/desktop.json and /releases/android.json, which name the latest version of each app. From version 0.1.1, the apps read them to tell you a new version is out, and the privacy policy says so.
+- The files the apps read can carry the list of what is new in each version, signed with the key of the releases. The check of these files refuses a list that no app would show: one that is not signed, is for another version or app, or holds a link.
 - Security headers on every page, with a Content Security Policy that allows no inline script or style.
 - A sitemap and a 404 page.
 - Wrangler 4.164.0. Its local runtime now brings undici 7.30.1 itself, so the site no longer has to force that version.

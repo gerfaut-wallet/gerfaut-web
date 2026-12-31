@@ -5,7 +5,9 @@
 // everyone who runs the app. While a release candidate is being tested,
 // candidate_tag_name names it, vX.Y.Z-rc.N, for those who asked for
 // candidates: it has to come after the release and be published as a
-// pre-release.
+// pre-release. Each may come with the list of what is new in it, which
+// has to follow the format the apps read and be signed with the key of the
+// releases (notes.mjs).
 //
 //   node scripts/check-releases.mjs [folder]
 //
@@ -52,7 +54,7 @@ for (const name of files) {
     problems.push(`${name}: not a file the apps read`);
     continue;
   }
-  const release = readRelease(readFileSync(join(folder, name), "utf8"));
+  const release = readRelease(readFileSync(join(folder, name), "utf8"), name.replace(/\.json$/, ""));
   if (release.problem) {
     problems.push(`${name}: ${release.problem}`);
     continue;
