@@ -2,10 +2,11 @@
 import Base from "../layouts/Base.astro";
 import { repoUrl } from "../lib/github";
 
-// What the apps send and to whom, as the code of the release does it.
+// What the apps send and to whom, as the code of each version on offer
+// does it: the current release, and the candidate testers try.
 // A change to the network requests of an app changes this page in the
 // same release.
-const updated = "11 December 2026";
+const updated = "31 December 2026";
 
 type Item = { term: string; text: string };
 
@@ -24,7 +25,7 @@ const leaves: Item[] = [
   },
   {
     term: "Fiat price",
-    text: "Off by default. Once on, Gerfaut asks mempool.space for the price in your currency once a minute while a screen shows it, and for the price history of the desktop chart. CoinGecko is used if you pick it or if mempool.space does not quote your currency. Each request carries your IP address and the currency, no wallet data. The Android price widget, once placed, asks about every 15 minutes, even with the fiat value off.",
+    text: "Off by default. Once on, Gerfaut asks mempool.space for the price once a minute while a screen shows it, and for the price history of the desktop chart. The Android price widget, once placed, asks about every 15 minutes, even with the fiat value off. Each request carries your IP address, no wallet data. Requests for the chart also name your currency. In 0.1.0 and 0.1.1, CoinGecko is asked instead if you pick it or if mempool.space does not quote your currency, and every request to it names that currency. From 0.2.0 on, CoinGecko is no longer used. If mempool.space gives no recent price, Gerfaut asks mempool.emzy.de. For a currency they do not quote, such as the Indian rupee, it converts the price in US dollars at the daily rate from Frankfurter, which it asks about every 12 hours. The desktop chart in such a currency also asks Frankfurter for its past rates.",
   },
   {
     term: "Update check",
@@ -32,7 +33,7 @@ const leaves: Item[] = [
   },
   {
     term: "Links you open",
-    text: "Links to mempool.space, GitHub, CoinGecko, this website, and on Android dontkillmyapp.com, open in your browser. That site sees your visit like any other.",
+    text: "Links to mempool.space, GitHub, this website, and on Android dontkillmyapp.com, open in your browser. In 0.1.0 and 0.1.1, so does the CoinGecko link beside its prices. That site sees your visit like any other.",
   },
 ];
 
@@ -46,7 +47,9 @@ const never: string[] = [
 
 const policies = [
   { href: "https://mempool.space/privacy-policy", label: "mempool.space" },
+  { href: "https://mempool.emzy.de/privacy-policy", label: "mempool.emzy.de" },
   { href: "https://blockstream.com/privacy/", label: "Blockstream" },
+  { href: "https://frankfurter.dev/", label: "Frankfurter" },
   { href: "https://www.coingecko.com/en/privacy", label: "CoinGecko" },
   {
     href: "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement",
