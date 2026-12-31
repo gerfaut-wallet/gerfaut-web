@@ -10,8 +10,6 @@ const { words } = Astro.props;
 
 {
   words.map((word, i) => (
-    <Fragment>
-      {i > 0 && <Fragment><span class="sep">·</span><wbr /></Fragment>}<span class="whitespace-nowrap">{word}</span>
-    </Fragment>
+    <Fragment>{i > 0 && <Fragment><span class="sep">·</span><wbr /></Fragment>}<span class="whitespace-nowrap">{word}</span></Fragment>
   ))
 }

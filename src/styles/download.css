@@ -234,14 +234,14 @@ a.file-row {
   cursor: pointer;
 }
 @media (hover: hover) {
-  a.file-row:hover {
+  :is(.files, .candidate) a.file-row:hover {
     background: var(--color-border);
   }
   .files:not([data-mine]):hover {
     border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-border));
   }
 }
-a.file-row:active {
+:is(.files, .candidate) a.file-row:active {
   background: var(--color-sunken);
 }
 .file-row > svg {
