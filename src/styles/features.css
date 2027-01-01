@@ -355,15 +355,33 @@
   gap: 0 16px;
   color: var(--color-muted);
 }
-.wait-ruler {
+/* What is left, in time, then in blocks. */
+.policy-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-top: -6px;
+}
+.policy-figure {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+/* The edge sits under the full part, which runs to the ends of the shape. */
+.wait-bar {
   display: block;
   width: 100%;
-  height: 14px;
-  overflow: visible;
-  fill: var(--color-text);
+  height: 16px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--color-sunken);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-muted) 72%, var(--color-background));
 }
-.wait-left {
-  fill: var(--color-muted);
+.wait-bar-full {
+  fill: var(--color-primary);
 }
 
 /* The server in use, and its state. */

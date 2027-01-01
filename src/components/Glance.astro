@@ -7,7 +7,7 @@ import HomeScreen from "./app/HomeScreen.astro";
 import Notification from "./app/Notification.astro";
 import Pill from "./app/Pill.astro";
 import Qr from "./app/Qr.astro";
-import WaitRuler from "./app/WaitRuler.astro";
+import WaitBar from "./app/WaitBar.astro";
 
 /** The features on one grid: a title and a sentence each, then the piece of
     the app it is about, large enough to be read. The first line of the
@@ -71,12 +71,16 @@ const { wallets } = Astro.props;
         <p class="policy-who">Key B and a wait of 52&nbsp;560 blocks</p>
       </div>
       <div class="policy-next">
-        <p class="font-medium">
-          <span class="app-label mr-2 uppercase">Next coin</span>
-          <span class="whitespace-nowrap">21&nbsp;165 blocks ≈ 147 days</span>
+        <p class="app-label uppercase">Next coin to unlock</p>
+        <p class="policy-left">
+          <span class="policy-figure">≈ 147 days left</span>
+          <span class="text-muted">21&nbsp;165 blocks</span>
         </p>
-        <WaitRuler progress={0.6} />
-        <p class="policy-ends"><span>60% of the wait</span><span>Around May 22, 2027</span></p>
+        <WaitBar progress={0.6} />
+        <p class="policy-ends">
+          <span>60% of the wait is over</span>
+          <span class="text-text">Unlocks around May 28, 2027</span>
+        </p>
       </div>
     </div>
   </li>
@@ -99,7 +103,7 @@ const { wallets } = Astro.props;
         <p class="font-medium">
           Connected to <span class="font-data text-data whitespace-nowrap">umbrel7x…q4ad.onion</span>
         </p>
-        <p class="backend-more">Block 966&nbsp;997 · Fulcrum 2.1.3 · through Tor · 840&nbsp;ms</p>
+        <p class="backend-more">Block 982&nbsp;604 · Fulcrum 2.1.3 · through Tor · 840&nbsp;ms</p>
       </div>
       <div class="backend-row">
         <Icon name="shield-check" class="backend-on" />
