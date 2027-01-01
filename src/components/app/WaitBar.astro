@@ -1,0 +1,14 @@
+---
+/** How much of a wait is over, in one bar, as the app draws it: full is
+    behind, empty is ahead. The words under it say the share. */
+interface Props {
+  /** From 0 to 1. */
+  progress: number;
+}
+
+const { progress } = Astro.props;
+---
+
+<svg class="wait-bar" aria-hidden="true">
+  <rect class="wait-bar-full" width={`${progress * 100}%`} height="100%"></rect>
+</svg>

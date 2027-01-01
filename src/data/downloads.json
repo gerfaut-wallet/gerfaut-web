@@ -1,104 +1,54 @@
 {
   "android": {
-    "v0.1.1": {
-      "date": "2026-12-20",
+    "v0.2.0": {
+      "date": "2027-01-01",
       "files": [
         {
-          "name": "gerfaut-v0.1.1-android-arm64-v8a.apk",
-          "size": 59974701,
-          "sha256": "7151ee8deef0067fc935ba69324d0350307930f560a233d207be9d08f9f6727e"
-        },
-        {
-          "name": "gerfaut-v0.1.1-android-armeabi-v7a.apk",
-          "size": 46273595,
-          "sha256": "41750d0473dfc61c682aa9a8e4f4e6852cd81b6f0a302ef926b91ee8b5ce0855"
-        },
-        {
-          "name": "gerfaut-v0.1.1-android-x86_64.apk",
-          "size": 64726040,
-          "sha256": "ac1d771a79364f2d322d6ad8bffcf9ac83decf00fa7251557e8056ded1e0e91b"
-        }
-      ]
-    },
-    "v0.2.0-rc.4": {
-      "date": "2026-12-31",
-      "files": [
-        {
-          "name": "gerfaut-v0.2.0-rc.4-android-arm64-v8a.apk",
+          "name": "gerfaut-v0.2.0-android-arm64-v8a.apk",
           "size": 61793326,
-          "sha256": "09371e1782bfae7df8cd450741d3ef915a2c4553b150455b6cc30db196e24451"
+          "sha256": "5ba9552f819e276f52c09925cb9921289d09408086d91788b16340ac4a315b10"
         },
         {
-          "name": "gerfaut-v0.2.0-rc.4-android-armeabi-v7a.apk",
+          "name": "gerfaut-v0.2.0-android-armeabi-v7a.apk",
           "size": 47998012,
-          "sha256": "82b9c0bc6e68abdfd0c619ff1b44f7b9ef777a663fbe9462c864aee508390d90"
+          "sha256": "44b126d4faa739b539cdf4b9c67077eb9ec670bc6df5bdab5fa2efb2608feffb"
         },
         {
-          "name": "gerfaut-v0.2.0-rc.4-android-x86_64.apk",
+          "name": "gerfaut-v0.2.0-android-x86_64.apk",
           "size": 66921497,
-          "sha256": "75ccd7d91e83c200202f41dd24dbe437c0f8a6fd67f8772827db96501b2b87b7"
+          "sha256": "743c2d5854dfed773914dbe9cb8afa6779f6eea0e98daab82f4e5dda49bda542"
         }
       ]
     }
   },
   "desktop": {
-    "v0.1.1": {
-      "date": "2026-12-19",
+    "v0.2.0": {
+      "date": "2027-01-01",
       "files": [
         {
-          "name": "Gerfaut_0.1.1_amd64.AppImage",
-          "size": 106310136,
-          "sha256": "5735d2bd61f70288666ebc994281712ffe8c2861f968c82551a9d40a7563f0cb"
+          "name": "Gerfaut_0.2.0_amd64.AppImage",
+          "size": 107391480,
+          "sha256": "eda63321702e9d721419255f7b66ba89bd69ba4b3ebba0e915571a8d6035faa7"
         },
         {
-          "name": "Gerfaut_0.1.1_amd64.deb",
-          "size": 22641780,
-          "sha256": "ee3d419c8cd901f05477b771917a1bbb904e9057e0757ffc16be665cfb040665"
+          "name": "Gerfaut_0.2.0_amd64.deb",
+          "size": 23778770,
+          "sha256": "efd470da47f0524aec5879ad12ce03fbe648bdd6b1de9f18fd92bf679a306701"
         },
         {
-          "name": "Gerfaut-0.1.1-1.x86_64.rpm",
-          "size": 23301185,
-          "sha256": "54cc6cd915b3a8e015e9190adadd67e45bccd7660a4771b74a3c8208044cfb4d"
+          "name": "Gerfaut-0.2.0-1.x86_64.rpm",
+          "size": 24453431,
+          "sha256": "32af4c5c211a19d1a93bfabd9385874a98c65eb722f71e6767e6181d69f7e4bf"
         },
         {
-          "name": "Gerfaut_0.1.1_universal.zip",
-          "size": 39206375,
-          "sha256": "4c2273335615a25ef18cebd76bbe2c92adbc5146585fa458af61974122d21560"
+          "name": "Gerfaut_0.2.0_universal.zip",
+          "size": 41151284,
+          "sha256": "8fea31f6d2049ea7128e5506872d5150791056c3e2af2ffe9968178d67fa432d"
         },
         {
-          "name": "Gerfaut_0.1.1_x64-setup.exe",
-          "size": 13226549,
-          "sha256": "9a34b53e292ddcb0ee2eb447aeb7c6b0005b29a86d19e028e070f53777b57a39"
-        }
-      ]
-    },
-    "v0.2.0-rc.4": {
-      "date": "2026-12-31",
-      "files": [
-        {
-          "name": "Gerfaut_0.2.0-rc.4_amd64.AppImage",
-          "size": 107280888,
-          "sha256": "3c659640534e4a89056b72f0105ca3e3240bf3fe0dc7aff94ee65c2eaaed90e3"
-        },
-        {
-          "name": "Gerfaut_0.2.0-rc.4_amd64.deb",
-          "size": 23677916,
-          "sha256": "70c2acdc6bab49edfb4a7aa8c72dcfa3dd99039a20620ce6f372ab76e35ed568"
-        },
-        {
-          "name": "Gerfaut-0.2.0-rc.4-1.x86_64.rpm",
-          "size": 24353451,
-          "sha256": "db4b8366c3d71840c8cc591cb7bd50a2653d4bba1a1f7f57e3c0230c6ca300e0"
-        },
-        {
-          "name": "Gerfaut_0.2.0-rc.4_universal.zip",
-          "size": 41186743,
-          "sha256": "80b37ff27006d7fdd919e8391f3c1019a69892376ed39715e2a88cbdf8673b69"
-        },
-        {
-          "name": "Gerfaut_0.2.0-rc.4_x64-setup.exe",
-          "size": 14210315,
-          "sha256": "45b8d72d25c39604ab776700d693058a64ee61423acf0d2355d42b5773325f1e"
+          "name": "Gerfaut_0.2.0_x64-setup.exe",
+          "size": 14111746,
+          "sha256": "71f62002458b8364b41c5583e461c48293ec1f60732fa95c1473bf78f0e655d0"
         }
       ]
     }
